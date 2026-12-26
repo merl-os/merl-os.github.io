@@ -18,7 +18,11 @@ scripts/images.sh <folder>                                      # turns those ca
 `shots.sh` starts throwaway Plasma sessions, with a made-up account, computer and network, so nothing of whoever runs it gets into
 the pictures; look at them all the same before publishing. It uses what is built in the repositories next to this one: the RPMs of
 `merlon-control-panel`, `merlon-theme`, `merlon-taskmanager` and `merlon-defender`, and the build of `merlon-mpv`. With
-`SECURITY_UI=<folder>` it takes the interface of Security from another copy of its repository. The first time it downloads the films.
+`SECURITY_UI=<folder>` it takes the interface of Security from another copy of its repository, with `SECURITY_CTL=<file>` its `aegisctl`, and with
+`ONLY=security` it takes only the pictures of Security. The first time it downloads the films.
+
+Security is shown on an example computer with every protection turned on (`scripts/protected`): it writes its own configuration, and
+the services and the kernel give simulated answers. Its checks decide what is seen, and the page has to say that it is an example.
 
 | File | Contents |
 | --- | --- |

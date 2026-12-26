@@ -96,8 +96,9 @@ apps = [
     ["keyboard", "Las teclas de MPC-HC", "Las de siempre, y todas se pueden cambiar."],
     ["folder_people", "Tus carpetas de red", "Abre películas de una carpeta compartida de Windows o por SSH."],
   ], credit = "Las imágenes son de Sintel y Big Buck Bunny, © Blender Foundation, con licencia CC BY 3.0." },
-  { id = "security", name = "Seguridad", title = "Sabes si estás protegido", text = "Revisa el equipo entero, te explica cada punto con palabras normales y te dice cómo arreglarlo. Las bóvedas, la red y la vigilancia se manejan desde aquí.", note = "En las imágenes, un equipo de prueba con las protecciones sin activar.", repo = "merlon-defender", shot = "security-home", alt = "La página de inicio de Seguridad, con lo que queda por revisar en cada área", rows = [
+  { id = "security", name = "Seguridad", title = "Sabes si estás protegido", text = "Revisa el equipo entero, te explica cada punto con palabras normales y te dice cómo arreglarlo. Las bóvedas, la red y la vigilancia se manejan desde aquí.", note = "En las imágenes, un equipo de ejemplo con todas las protecciones activadas.", repo = "merlon-defender", shot = "security-home", alt = "La página de inicio de Seguridad: el equipo está protegido y todas las áreas están en verde", rows = [
     ["security-edr", "Un vigilante que explica lo que ve", "Avisa si un programa toca tus contraseñas, se ejecuta sin dejar rastro o se cuela en el inicio. Cada aviso dice qué ha pasado y qué puedes hacer."],
+    ["security-vaults", "Tus aplicaciones, bajo llave", "Firefox, Signal o el correo guardan sus datos cifrados en una bóveda. Ves cuáles están abiertas y quién las usa, y se cierran solas cuando terminas."],
   ], points = [
     ["lock_closed", "Una contraseña para todas", "Cada bóveda tiene su propia clave de 256 bits. Tú solo recuerdas una."],
     ["window_shield", "Ábrelo aislado", "¿No te fías de un archivo? Botón derecho, y se abre sin red ni acceso a tus cosas."],

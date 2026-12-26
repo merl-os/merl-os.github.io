@@ -1,0 +1,37 @@
+#!/usr/bin/bash
+# protected/run <command…>: runs Security as if every protection of this computer were turned on. Its own checks are the
+# ones that decide the result: the files are those that it writes when it sets a computer up (see shots.sh), and the
+# services and the kernel answer from this folder.
+set -euo pipefail
+here=/usr/libexec/shots/protected
+binds=()
+for folder in "${here}"/root/etc/*/; do binds+=(--ro-bind "${folder}" "/etc/$(basename "${folder}")"); done
+mkdir -p /tmp/protected/net/{lo,enp1s0,warp} /tmp/protected/module/amdgpu /tmp/protected/security
+echo "quiet rhgb init_on_alloc=1 slab_nomerge" >/tmp/protected/cmdline
+echo "none [integrity] confidentiality" >/tmp/protected/security/lockdown
+echo "lockdown,capability,yama,selinux,bpf,landlock" >/tmp/protected/security/lsm
+while IFS='= ' read -r key value; do
+  file="/proc/sys/${key//.//}"
+  [[ -n "${key}" && "${key}" != "#"* && -e "${file}" ]] || continue
+  echo "${value}" >"/tmp/protected/${key}"
+  binds+=(--ro-bind "/tmp/protected/${key}" "${file}")
+done <"${here}/root/etc/sysctl.d/99-hardening.conf"
+cp "${here}/vaults.json" "${XDG_RUNTIME_DIR}/vault-monitor.json"
+cp -r --update=none "${here}/root/var/home/demo/." "${HOME}"
+mkdir -p /var/log/aegis && touch /var/log/aegis/tetragon-events.json # nothing suspicious so far
+vault() { # vault <application> <size>: an empty file that only has a size
+  local device="${HOME}/.local/share/plasma-vault/flatpak-$1.enc"
+  mkdir -p "${device}"
+  truncate -s "$2" "${device}/data"
+  printf '[EncryptedDevices]\n%s=true\n\n[%s]\nbackend=gocryptfs\nmountPoint=%s\nname=Flatpak: %s\n\n' "${device}" "${device}" "${HOME}/.var/app/$1" "${1##*.}" >>"${HOME}/.config/plasmavaultrc"
+}
+rm -f "${HOME}/.config/plasmavaultrc"
+vault org.mozilla.firefox 1240M
+vault org.mozilla.Thunderbird 3100M
+vault org.signal.Signal 820M
+vault org.keepassxc.KeePassXC 2M
+exec bwrap --dev-bind / / "${binds[@]}" --ro-bind "${here}/root/etc/chrony.conf" /etc/chrony.conf \
+  --ro-bind /tmp/protected/cmdline /proc/cmdline --ro-bind /tmp/protected/module /sys/module \
+  --ro-bind /tmp/protected/security /sys/kernel/security --ro-bind /tmp/protected/net /sys/class/net \
+  --dir /run/systemd/system --ro-bind /tmp/protected/cmdline /run/ostree-booted \
+  --die-with-parent --setenv PATH "${here}/bin:/usr/bin" "$@"

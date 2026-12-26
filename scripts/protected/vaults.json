@@ -1,0 +1,11 @@
+{
+  "autolock_enabled": true,
+  "open_count": 2,
+  "total_apps": 2,
+  "vaults": [
+    {"name": "Firefox", "device": "/var/home/demo/.local/share/plasma-vault/flatpak-org.mozilla.firefox.enc", "mount_point": "/var/home/demo/.var/app/org.mozilla.firefox", "backend": "gocryptfs", "open": true, "apps": [{"name": "firefox", "processes": 6, "handles": 214}], "closing_in": null},
+    {"name": "Thunderbird", "device": "/var/home/demo/.local/share/plasma-vault/flatpak-org.mozilla.Thunderbird.enc", "mount_point": "/var/home/demo/.var/app/org.mozilla.Thunderbird", "backend": "gocryptfs", "open": true, "apps": [{"name": "thunderbird", "processes": 3, "handles": 96}], "closing_in": null},
+    {"name": "Signal", "device": "/var/home/demo/.local/share/plasma-vault/flatpak-org.signal.Signal.enc", "mount_point": "/var/home/demo/.var/app/org.signal.Signal", "backend": "gocryptfs", "open": false, "apps": [], "closing_in": null},
+    {"name": "KeePassXC", "device": "/var/home/demo/.local/share/plasma-vault/flatpak-org.keepassxc.KeePassXC.enc", "mount_point": "/var/home/demo/.var/app/org.keepassxc.KeePassXC", "backend": "gocryptfs", "open": false, "apps": [], "closing_in": null}
+  ]
+}

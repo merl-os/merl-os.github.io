@@ -3,7 +3,7 @@
 # throwaway Plasma session with a made-up account and computer, and uses the applications there.
 # Nothing in it is real data of whoever runs it, and nothing inside reaches the real settings.
 #
-#   scripts/shots.sh <folder> [en-light|en-dark|es-light|es-dark…]
+#   scripts/shots.sh <folder> [en-light|en-dark|es-light|es-dark…]     with ONLY=security, only those of Security
 #
 # It needs the packages of merlon-control-panel, merlon-theme, merlon-taskmanager and merlon-defender (scripts/dev.sh rpm,
 # or scripts/dev-container.sh rpm), and merlon-mpv and the interface of Security built (SECURITY_UI=<checkout>, if it is
@@ -43,6 +43,32 @@ if [[ "${1:-}" != "--inside" ]]; then
   cp -r "${ROOT}/../merlon-mpv/build/runtime" "${system}/usr/libexec/mediaplayer/"
   cp -r "${ROOT}/../merlon-mpv/build/locale" "${system}/usr/libexec/mediaplayer/"
   ln -sf ../libexec/mediaplayer/bin/mediaplayer "${system}/usr/bin/mediaplayer"
+  # Security with everything turned on: it writes the files itself, as when it sets a computer up.
+  protected="${system}/usr/libexec/shots/protected"
+  cp -r "${ROOT}/scripts/protected" "${protected}"
+  mkdir -p "${protected}"/{bin,root/{usr/lib,etc,run,var/home/demo}}
+  cp /usr/lib/os-release "${protected}/root/usr/lib/"
+  ln -s ../usr/lib/os-release "${protected}/root/etc/os-release"
+  touch "${protected}/root/run/ostree-booted"
+  for program in systemctl resolvectl chronyc busctl firewall-cmd pgrep mokutil getenforce flatpak rpm-ostree journalctl; do
+    ln -s ../tool "${protected}/bin/${program}"
+  done
+  for id in 0 "${UID}"; do # the part of the system, and that of the account
+    bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind "${protected}/root" /tmp/root --ro-bind "${SECURITY_CTL:-${system}/usr/bin/aegisctl}" /tmp/aegisctl \
+      --tmpfs /run --tmpfs /var/home --dir /var/home/demo --unshare-all --uid "${id}" --gid "${id}" --die-with-parent \
+      --clearenv --setenv PATH /usr/bin --setenv HOME /var/home/demo --setenv USER demo \
+      /tmp/aegisctl bootstrap --container-mode --root /tmp/root --user demo >/dev/null
+  done
+  rm "${protected}/root/var/home/demo/.config/containers/systemd/"* # a program of whoever wrote Security
+  mkdir -p "${protected}"/root/etc/{aegis/tetragon,audit/rules.d}
+  rules() { # rules <kind>: those of the sensors, as Security writes them for the made-up account
+    bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --ro-bind "${SECURITY_CTL:-${system}/usr/bin/aegisctl}" /tmp/aegisctl \
+      --tmpfs /run --tmpfs /var/home --dir /var/home/demo --unshare-all --die-with-parent \
+      --clearenv --setenv PATH /usr/bin --setenv HOME /var/home/demo --setenv USER demo /tmp/aegisctl edr "render-$1"
+  }
+  rules tetragon >"${protected}/root/etc/aegis/tetragon/aegis-vault-edr.yaml"
+  rules auditd >"${protected}/root/etc/audit/rules.d/99-aegis-edr.rules"
+  for folder in "${protected}"/root/etc/*/; do mkdir -p "${system}/etc/$(basename "${folder}")"; done
   echo merlos >"${system}/etc/hostname"
   # The account and the name that are seen. The rest of the list of accounts stays.
   sed -E "s|^[^:]+:x:${UID}:([0-9]+):[^:]*:[^:]*:|demo:x:${UID}:\1:Demo:/var/home/demo:|" /etc/passwd >"${system}/etc/passwd"
@@ -53,7 +79,7 @@ if [[ "${1:-}" != "--inside" ]]; then
   done
   # The rules, lists and keys of this computer.
   private=()
-  for folder in /etc/{opensnitchd,blocky,wireguard,aegis,kernel,NetworkManager} /var/log /var/lib/{AccountsService,flatpak,blocky,aegis} /sys/devices/virtual/dmi; do
+  for folder in /run/aegis-edr /etc/{opensnitchd,blocky,wireguard,aegis,kernel,NetworkManager} /var/log /var/lib/{AccountsService,flatpak,blocky,aegis} /sys/devices/virtual/dmi; do
     [[ -d "${folder}" ]] && private+=(--tmpfs "${folder}")
   done
   session() { # session <language>-<theme>
@@ -68,7 +94,7 @@ if [[ "${1:-}" != "--inside" ]]; then
       --unshare-pid --unshare-net --unshare-ipc --unshare-uts --hostname merlos --die-with-parent --new-session \
       --clearenv --setenv PATH /usr/bin --setenv LANG "${language}" --setenv USER demo --setenv HOME /var/home/demo \
       --setenv XDG_RUNTIME_DIR "/run/user/${UID}" --setenv XDG_CONFIG_DIRS /etc/xdg:/usr/share/kde-settings/kde-profile/default/xdg \
-      /usr/libexec/shots/shots.sh --inside "${1#*-}" 3>"${OUT}/$1/all.tar" >"${OUT}/$1/session.log" 2>&1 || echo "FAIL: $1 (${OUT}/$1/session.log)"
+      /usr/libexec/shots/shots.sh --inside "${1#*-}" "${ONLY:-all}" 3>"${OUT}/$1/all.tar" >"${OUT}/$1/session.log" 2>&1 || echo "FAIL: $1 (${OUT}/$1/session.log)"
     tar -xf "${OUT}/$1/all.tar" -C "${OUT}/$1" && rm "${OUT}/$1/all.tar"
   }
   # Two at once: with this many programs in each one, four make the graphics driver fail.
@@ -80,7 +106,7 @@ if [[ "${1:-}" != "--inside" ]]; then
   exit 0
 fi
 
-theme="$2"
+theme="$2" only="$3"
 ulimit -c 0
 export KDE_DEBUG=1
 chmod 700 "${XDG_RUNTIME_DIR}"
@@ -129,6 +155,20 @@ app() { # app <name of the picture> <seconds> <command…>
   kill "${pid}" && wait "${pid}" || true
 }
 
+security() {
+  python3 -I "${tools}/protected/blocky.py" &
+  local page blocky=$!
+  app security-home 5 "${tools}/protected/run" aegis-ui
+  for page in edr vaults; do app "security-${page}" 4 "${tools}/protected/run" aegis-ui --page "${page}"; done
+  kill "${blocky}" && wait "${blocky}" || true
+}
+finish() { tar -cf - -C /tmp/out . >&3; }
+if [[ "${only}" == security ]]; then
+  security
+  finish
+  exit
+fi
+
 /usr/libexec/kactivitymanagerd >/dev/null 2>&1 &
 plasmashell --no-respawn >/tmp/out/plasmashell.log 2>&1 &
 wait_for script 'print(panels().length)'
@@ -142,8 +182,7 @@ killall mediaplayer
 app settings-home 4 plasmacenter
 app settings-themes 4 plasmacenter kcm_lookandfeel
 app settings-taskbar 3 plasmacenter taskbar
-app security-home 5 aegis-ui
-app security-edr 4 aegis-ui --page edr
+security
 
 play() { # always from the same place: it would go on where it was left
   rm -rf "${HOME}"/.{config,cache,local/share,local/state}/mediaplayer
@@ -191,4 +230,4 @@ sleep 1
 start_menu
 sleep 2
 screen start
-tar -cf - -C /tmp/out . >&3
+finish

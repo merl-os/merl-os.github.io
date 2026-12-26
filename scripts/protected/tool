@@ -1,0 +1,33 @@
+#!/usr/bin/bash
+# Answers what the programs of a computer with every protection turned on would answer, for the screenshots of Security.
+# It is called by the name of each program; whatever is not here goes to the real one.
+name="${0##*/}"
+case "${name} $*" in
+  "systemctl "*is-active*)
+    unit="${*: -1}"
+    case "${unit}" in
+      blocky.service | systemd-resolved.service | wg-quick@warp.service | vpnbypass.slice | chronyd.service | firewalld.service | opensnitch.service | \
+        aegis-watchd.service | auditd.service | aegis-tetragon.service | aegis-edr-bridge.service | rpm-ostreed-automatic.timer | flatpak-auto-update.timer | fwupd.service)
+        [[ "$*" == *--quiet* ]] || echo active
+        exit 0
+        ;;
+    esac
+    [[ "$*" == *--quiet* ]] || echo inactive
+    exit 3
+    ;;
+  "systemctl "*is-enabled*) echo enabled ;;
+  "resolvectl dns"*) printf 'Global: 127.0.0.1:5354\nLink 2 (enp1s0):\nLink 3 (warp):\n' ;;
+  "chronyc "*sources*) printf 'MS Name/IP address         Stratum Poll Reach LastRx Last sample\n===============================================================================\n^* time.cloudflare.com           3   6   377    21   +120us[ +180us] +/-   12ms\n' ;;
+  "busctl "*) exit 1 ;;
+  "firewall-cmd --get-default-zone") echo drop ;;
+  "firewall-cmd --get-active-zones") printf 'drop (default)\n  interfaces: enp1s0\ntrusted\n  sources: 10.88.0.0/16\n' ;;
+  "pgrep -f opensnitch-ui") echo 1200 ;;
+  "mokutil --sb-state") echo "SecureBoot enabled" ;;
+  "getenforce "*) echo Enforcing ;;
+  "flatpak override"*) printf '[Context]\nsockets=wayland;!x11;\nfilesystems=!home;!host;xdg-download;\n' ;;
+  "flatpak list"*--runtime*) echo org.kde.Platform ;;
+  "flatpak list"*) printf '%s\n' org.mozilla.firefox org.chromium.Chromium org.mozilla.Thunderbird org.signal.Signal org.keepassxc.KeePassXC ;;
+  "rpm-ostree kargs"*) echo "init_on_alloc=1 slab_nomerge" ;;
+  "journalctl "*) ;;
+  *) exec "/usr/bin/${name}" "$@" ;;
+esac

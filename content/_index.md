@@ -96,8 +96,9 @@ apps = [
     ["keyboard", "The keys of MPC-HC", "The usual ones, and you can change them all."],
     ["folder_people", "Your network folders", "Open films from a shared Windows folder or over SSH."],
   ], credit = "The pictures are from Sintel and Big Buck Bunny, © Blender Foundation, under the CC BY 3.0 licence." },
-  { id = "security", name = "Security", title = "Know that you are protected", text = "It goes over the whole computer, explains each point in plain words and tells you how to fix it. The vaults, the network and the watch are managed from here.", note = "The pictures show a test computer with the protections not turned on.", repo = "merlon-defender", shot = "security-home", alt = "The Home page of Security, with what is left to review in each area", rows = [
+  { id = "security", name = "Security", title = "Know that you are protected", text = "It goes over the whole computer, explains each point in plain words and tells you how to fix it. The vaults, the network and the watch are managed from here.", note = "The pictures show an example computer with every protection turned on.", repo = "merlon-defender", shot = "security-home", alt = "The Home page of Security: the computer is protected, and every area is in green", rows = [
     ["security-edr", "A guard that explains what it sees", "It warns you if a program touches your passwords, runs without leaving a trace or sneaks into the startup. Each alert says what happened and what you can do."],
+    ["security-vaults", "Your apps, under lock and key", "Firefox, Signal or your mail keep their data encrypted in a vault. You see which ones are open and who is using them, and they close on their own when you finish."],
   ], points = [
     ["lock_closed", "One password for all", "Each vault has its own 256-bit key. You only remember one password."],
     ["window_shield", "Open it isolated", "Not sure about a file? Right-click, and it opens with no network and no access to your things."],
