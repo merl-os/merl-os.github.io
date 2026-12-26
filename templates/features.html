@@ -1,0 +1,2 @@
+{# Things worth telling, each with its icon: a list of [icon, title, text]. #}
+{% component features(items, class) %}<ul class="features {{ class }}">{% for f in items %}<li><i style="--icon: url({{ get_url(path="icons/feature/" ~ f[0] ~ ".svg") }})"></i><div><h3>{{ f[1] }}</h3><p>{{ f[2] }}</p></div></li>{% endfor %}</ul>{% endcomponent features %}

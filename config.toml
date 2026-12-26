@@ -1,0 +1,9 @@
+# scripts/dev.sh serve does not use it.
+base_url = "https://merl-os.github.io"
+title = "MerlOS"
+default_language = "en"
+compile_sass = false
+generate_feeds = false
+
+[languages.es]
+title = "MerlOS"

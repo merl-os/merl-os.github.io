@@ -1,0 +1,124 @@
+{% set t = section.extra %}<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MerlOS: {{ t.headline }}</title>
+<meta name="description" content="{{ t.description }}">
+<link rel="canonical" href="{{ current_url }}">
+<link rel="alternate" hreflang="en" href="{{ get_url(path='/') }}">
+<link rel="alternate" hreflang="es" href="{{ get_url(path='es/', trailing_slash=true) }}">
+<link rel="alternate" hreflang="x-default" href="{{ get_url(path='/') }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MerlOS">
+<meta property="og:locale" content="{{ t.locale }}">
+<meta property="og:url" content="{{ current_url }}">
+<meta property="og:title" content="{{ t.headline }}">
+<meta property="og:description" content="{{ t.description }}">
+<meta property="og:image" content="{{ get_url(path='img/' ~ lang ~ '/card.jpg') }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ t.hero_alt }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="{{ get_url(path='logo-small.svg') }}">
+<link rel="stylesheet" href="{{ get_url(path='site.css') }}">
+</head>
+<body>
+<header>
+<a class="brand" href="#top"><img src="{{ get_url(path='logo.svg') }}" alt="" width="28" height="28">MerlOS</a>
+<nav>{% for n in t.nav %}<a href="{{ n[0] }}">{{ n[1] }}</a>{% endfor %}</nav>
+<a class="lang" href="{{ get_url(path=t.other_path, trailing_slash=true) }}">{{ t.other_lang }}</a>
+</header>
+<main id="top">
+<section class="hero">
+<h1>{{ t.headline }}</h1>
+<p class="lead">{{ t.lead }}</p>
+<p class="actions"><a class="button" href="https://github.com/merl-os">{{ t.cta }}</a><a class="button plain" href="#status">{{ t.cta2 }}</a></p>
+<p class="note">{{ t.warning }}</p>
+{{ <picture name="desktop" alt={t.hero_alt} class="screen" lang={lang} lazy={false} /> }}
+</section>
+
+<section id="vision" class="center">
+<h2>{{ t.vision_title }}</h2>
+<p class="lead">{{ t.vision_text }}</p>
+{{ <features items={t.vision_points} class="cards" /> }}
+</section>
+
+<section id="protection">
+<h2>{{ t.protection_title }}</h2>
+<p class="lead">{{ t.protection_text }}</p>
+<div class="two">{% for g in t.protection_groups %}<div class="layers"><h3>{{ g.name }}</h3>{{ <features items={g.layers} class="list" /> }}</div>{% endfor %}</div>
+<p class="small">{{ t.protection_note }}</p>
+</section>
+
+<section id="ai" class="center">
+<h2>{{ t.ai_title }}</h2>
+<p class="lead">{{ t.ai_text }}</p>
+{{ <features items={t.ai_points} class="cards" /> }}
+</section>
+
+<section id="desktop">
+<h2>{{ t.desktop_title }}</h2>
+<p class="lead">{{ t.desktop_text }}</p>
+{{ <picture name="start" alt={t.desktop_alt} class="screen" lang={lang} lazy={true} /> }}
+<div class="three">{% for p in t.desktop_points %}<div><h3>{{ p[0] }}</h3><p>{{ p[1] }}</p></div>{% endfor %}</div>
+</section>
+
+<section id="apps">
+<h2>{{ t.apps_title }}</h2>
+<p class="lead">{{ t.apps_text }}</p>
+<nav class="tiles">{% for a in t.apps %}<a href="#{{ a.id }}"><img src="{{ get_url(path='icons/' ~ a.id ~ '.svg') }}" alt="" width="40" height="40">{{ a.name }}</a>{% endfor %}</nav>
+</section>
+
+{% for a in t.apps %}<section class="app {{ a.id }}" id="{{ a.id }}">
+<div class="center intro"><img src="{{ get_url(path='icons/' ~ a.id ~ '.svg') }}" alt="" width="88" height="88"><p class="name">{{ a.name }}</p><h2>{{ a.title }}</h2><p class="lead">{{ a.text }}</p>{% if a.note is defined %}<p class="small">{{ a.note }}</p>{% endif %}</div>
+{{ <picture name={a.shot} alt={a.alt} class="window" lang={lang} lazy={true} /> }}
+{% for r in a.rows %}<div class="row"><div><h3 class="big">{{ r[1] }}</h3><p class="lead">{{ r[2] }}</p></div>{{ <picture name={r[0]} alt="" class="window" lang={lang} lazy={true} /> }}</div>
+{% endfor %}{{ <features items={a.points} class="grid" /> }}
+{% if a.id == "mediaplayer" %}<div class="compared"><h3 class="big">{{ t.player_title }}</h3>
+<p class="lead">{{ t.player_text }}</p>
+<div class="two">{% for p in t.player_tables %}
+<table>
+<caption>{{ p.name }}</caption>
+<thead><tr>{% for h in t.player_head %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead>
+<tbody>{% for r in p.rows %}<tr{% if "Merlon" in r[0] %} class="ours"{% endif %}><th scope="row">{{ r[0] }}</th><td>{{ r[1] }}</td><td>{{ r[2] }}</td><td>{{ r[3] }}</td></tr>{% endfor %}</tbody>
+</table>{% endfor %}
+</div>
+{% for n in t.player_notes %}<p class="small">{{ n }}</p>{% endfor %}
+<p><a href="{{ t.player_url }}">{{ t.player_link }}</a></p>
+</div>
+{% endif %}<p class="small">{% if a.credit is defined %}{{ a.credit }} {% endif %}<a href="https://github.com/merl-os/{{ a.repo }}">{{ t.code }}</a></p>
+</section>
+
+{% endfor %}<section id="updates">
+<h2>{{ t.updates_title }}</h2>
+<p class="lead">{{ t.updates_text }}</p>
+<ol class="four">{% for p in t.updates_steps %}<li><h3>{{ p[0] }}</h3><p>{{ p[1] }}</p></li>{% endfor %}</ol>
+</section>
+
+<section id="giants">
+<h2>{{ t.giants_title }}</h2>
+<p class="lead">{{ t.giants_text }}</p>
+<div class="stack">{% for g in t.giants %}<a href="{{ g[1] }}"><strong>{{ g[0] }}</strong><span>{{ g[2] }}</span></a>{% endfor %}</div>
+<p>{{ t.giants_design }}</p>
+<p class="remix">{{ t.remix }} <a href="https://fedoraproject.org/">{{ t.remix_link }}</a>.</p>
+</section>
+
+<section id="status">
+<h2>{{ t.status_title }}</h2>
+<p class="lead">{{ t.status_text }}</p>
+<div class="two">
+<div><h3>{{ t.done_title }}</h3><ul>{% for i in t.done %}<li>{{ i }}</li>{% endfor %}</ul></div>
+<div><h3>{{ t.todo_title }}</h3><ul>{% for i in t.todo %}<li>{{ i }}</li>{% endfor %}</ul></div>
+</div>
+<p class="actions"><a class="button" href="https://github.com/merl-os/merlon-os">{{ t.status_cta }}</a></p>
+</section>
+</main>
+<footer>
+<p><strong>{{ t.independent }}</strong></p>
+<p>{{ t.footer }} <a href="https://github.com/merl-os">GitHub</a></p>
+<p>{{ t.marks }}</p>
+</footer>
+</body>
+</html>

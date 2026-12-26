@@ -1,0 +1,124 @@
+@font-face { font-family: Selawik; font-weight: 400; font-display: swap; src: url(fonts/selawk.ttf) format("truetype"); }
+@font-face { font-family: Selawik; font-weight: 600; font-display: swap; src: url(fonts/selawksb.ttf) format("truetype"); }
+
+/* The colours of the desktop (merlon-control-panel/distro/tools/theme.py). */
+:root {
+  color-scheme: light dark;
+  --window: #fff; --card: #f7f7f7; --line: #e5e5e5; --text: #1b1b1b; --dim: #5d5d5d;
+  --accent: #0067c0; --on-accent: #fff; --link: #003e92; --bar: rgb(255 255 255 / .86);
+  --wallpaper: url(img/wallpaper.webp); --sky: #d9e9f9;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --window: #202020; --card: #2b2b2b; --line: #3a3a3a; --text: #fff; --dim: #b4b4b4;
+    --accent: #4cc2ff; --on-accent: #000; --link: #99ebff; --bar: rgb(32 32 32 / .86);
+    --wallpaper: url(img/wallpaper-dark.webp); --sky: #0b1b33;
+  }
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 72px; scroll-behavior: smooth; }
+body { margin: 0; background: var(--window); color: var(--text); font: 17px/1.55 Selawik, "Segoe UI", system-ui, sans-serif; }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3 { font-weight: 600; line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(36px, 5.5vw, 60px); letter-spacing: -.02em; max-width: 16em; }
+h2 { font-size: clamp(28px, 3.6vw, 40px); letter-spacing: -.01em; }
+h3 { font-size: 19px; }
+p { margin: 0; max-width: 44em; text-wrap: pretty; }
+a { color: var(--link); }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 4px; }
+
+header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 24px; padding: 0 max(16px, calc((100% - 1160px) / 2)); height: 56px; background: var(--bar); backdrop-filter: blur(24px); border-bottom: 1px solid var(--line); }
+header a { color: var(--text); text-decoration: none; padding: 8px 12px; border-radius: 4px; font-size: 15px; white-space: nowrap; }
+header a:hover { background: rgb(128 128 128 / .16); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; padding-left: 0; }
+header nav { flex: 1; display: flex; }
+
+section { display: grid; gap: 20px; padding: clamp(48px, 7vw, 88px) max(16px, calc((100% - 1160px) / 2)); }
+.lead { font-size: 19px; color: var(--dim); }
+.hero { justify-items: center; text-align: center; background: var(--sky) var(--wallpaper) center bottom / cover; }
+.hero .lead, .note { color: var(--text); }
+.note { font-size: 15px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero .actions { justify-content: center; }
+.button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 4px; background: var(--accent); color: var(--on-accent); text-decoration: none; font-weight: 600; }
+.button.plain { background: var(--card); color: var(--text); border: 1px solid var(--line); }
+.screen { width: 100%; margin-top: 20px; }
+.screen img { width: 100%; border-radius: 8px; border: 1px solid var(--line); box-shadow: 0 16px 48px rgb(0 0 0 / .24); }
+/* The corners of the windows are already transparent. */
+.window img { width: 100%; filter: drop-shadow(0 6px 14px rgb(0 0 0 / .2)); }
+/* On a dark page a shadow does not tell a dark window from what is behind it. */
+@media (prefers-color-scheme: dark) { .window img { filter: drop-shadow(0 0 1px rgb(255 255 255 / .6)) drop-shadow(0 6px 14px rgb(0 0 0 / .5)); } }
+
+.two, .three, .four { display: grid; gap: 24px; margin-top: 16px; padding: 0; }
+.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.four { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+h3 + p { color: var(--dim); margin-top: 6px; }
+ul { margin: 12px 0 0; padding-left: 1.2em; }
+
+#protection, #apps, #updates { background: var(--card); }
+
+.center { justify-items: center; text-align: center; }
+
+/* Things worth telling, each with its icon in the colour of the application. */
+.features { list-style: none; display: grid; gap: 32px 40px; margin: 20px 0 0; padding: 0; width: 100%; text-align: left; }
+.features li { display: grid; gap: 14px; align-content: start; }
+.features i { width: 32px; height: 32px; background: var(--tint, var(--accent)); mask: var(--icon) center / contain no-repeat; }
+.features.grid, .features.cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.features.cards { gap: 24px; }
+.features.cards li { padding: 28px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); }
+.features.list { gap: 22px; }
+.features.list li { grid-template-columns: 28px 1fr; gap: 16px; }
+.features.list i { width: 28px; height: 28px; }
+.features.list h3 { font-size: 17px; }
+.layers { padding: 28px; border-radius: 8px; background: var(--window); border: 1px solid var(--line); }
+.layers > h3 { color: var(--accent); }
+
+/* Each application: what it is, how it looks and what it gives you. */
+.app { gap: clamp(40px, 6vw, 72px); border-top: 1px solid var(--line); }
+.settings { --tint: #69757f; }
+.taskmanager { --tint: #0a78c8; }
+.mediaplayer { --tint: #5b4de0; }
+.security { --tint: #12894f; }
+.intro { display: grid; gap: 16px; }
+@media (prefers-color-scheme: dark) { .settings { --tint: #aab4bd; } .taskmanager { --tint: #4cc2ff; } .mediaplayer { --tint: #a79dff; } .security { --tint: #4fd08d; } }
+.intro .name { font-weight: 600; font-size: 19px; color: var(--tint); }
+.app > .window img { max-width: 1000px; margin: 0 auto; }
+.row { display: grid; grid-template-columns: 2fr 3fr; gap: clamp(24px, 5vw, 64px); align-items: center; }
+.row:nth-of-type(odd) > div { order: 1; }
+.row:nth-of-type(odd) { grid-template-columns: 3fr 2fr; }
+.compared { display: grid; gap: 14px; }
+.row .lead { margin-top: 12px; }
+.big { font-size: clamp(24px, 2.6vw, 30px); }
+.tiles { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.tiles a { display: flex; align-items: center; gap: 14px; flex: 1 1 240px; padding: 16px 20px; border-radius: 8px; background: var(--window); border: 1px solid var(--line); color: var(--text); text-decoration: none; font-weight: 600; }
+.tiles a:hover { border-color: var(--accent); }
+table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; align-self: start; }
+caption { text-align: left; font-size: 19px; font-weight: 600; padding-bottom: 8px; }
+th, td { padding: 9px 10px; text-align: right; font-weight: 400; border-bottom: 1px solid var(--line); }
+th:first-child { text-align: left; }
+thead th { color: var(--dim); font-size: 14px; vertical-align: bottom; }
+td, tbody th { white-space: nowrap; }
+.ours > * { background: var(--card); font-weight: 600; }
+.ours th { box-shadow: inset 3px 0 var(--accent); }
+.small { font-size: 14px; color: var(--dim); max-width: 60em; }
+ol { list-style: none; counter-reset: step; }
+ol li { counter-increment: step; border-top: 3px solid var(--accent); padding-top: 14px; }
+
+/* Each project rests on the one below it. */
+.stack { display: grid; justify-items: center; gap: 6px; margin: 16px 0; }
+.stack a { display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr); gap: 4px 20px; align-items: center; padding: 18px 24px; border-radius: 8px; background: var(--window); border: 1px solid var(--line); color: var(--text); text-decoration: none; width: 100%; }
+.stack a:hover { border-color: var(--accent); }
+.stack strong { font-size: 22px; font-weight: 600; }
+.stack span { color: var(--dim); }
+.remix { border: 1px solid var(--line); border-radius: 8px; padding: 18px 24px; background: var(--window); max-width: none; }
+
+footer { display: grid; gap: 12px; padding: 40px max(16px, calc((100% - 1160px) / 2)); border-top: 1px solid var(--line); font-size: 14px; color: var(--dim); }
+footer p { max-width: 70em; }
+footer strong { color: var(--text); font-weight: 600; }
+
+@media (max-width: 820px) { .row, .row:nth-of-type(odd) { grid-template-columns: 1fr; } .row:nth-of-type(odd) > div { order: 0; } header nav { display: none; } header { justify-content: space-between; } }
+@media (max-width: 600px) { th, td { padding: 9px 5px; } table { font-size: 14px; } .stack a { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.lost { min-height: 100vh; align-content: center; }
