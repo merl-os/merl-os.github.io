@@ -3,11 +3,14 @@
 # throwaway Plasma session with a made-up account and computer, and uses the applications there.
 # Nothing in it is real data of whoever runs it, and nothing inside reaches the real settings.
 #
-#   scripts/shots.sh <folder> [en-light|en-dark|es-light|es-dark…]     with ONLY=security, only those of Security
+#   scripts/shots.sh <folder> [en-light|en-dark|es-light|es-dark…]
+#
+# ONLY="settings tasks" takes only those of these parts: desktop, settings, tasks, player and security.
 #
 # It needs the packages of merlon-control-panel, merlon-theme, merlon-taskmanager and merlon-defender (scripts/dev.sh rpm,
 # or scripts/dev-container.sh rpm), and merlon-mpv and the interface of Security built (SECURITY_UI=<checkout>, if it is
 # not in merlon-defender). The films are trailers of the Blender Foundation (CC BY 3.0), downloaded the first time.
+# PACKAGES=<folder> takes the packages from there, as when somebody is building them again.
 # Afterwards, scripts/images.sh <folder> puts the pictures in the site.
 set -euo pipefail
 
@@ -21,7 +24,9 @@ if [[ "${1:-}" != "--inside" ]]; then
   SECURITY_UI="${SECURITY_UI:-${SECURITY}}"
   system="${ROOT}/build/system"
   rm -rf "${system}" && mkdir -p "${system}"/{usr/bin,usr/lib,etc}
-  for package in "${ROOT}"/../merlon-{control-panel,theme,taskmanager}/build/rpm/RPMS/*/*.rpm "${SECURITY}"/target/rpm/aegis-*.rpm; do
+  packages=("${ROOT}"/../merlon-{control-panel,theme,taskmanager}/build/rpm/RPMS/*/*.rpm "${SECURITY}"/target/rpm/aegis-*.rpm)
+  [[ -z "${PACKAGES:-}" ]] || packages=("${PACKAGES}"/*.rpm)
+  for package in "${packages[@]}"; do
     [[ "${package}" == *debug* ]] || rpm2cpio "${package}" | (cd "${system}" && cpio -idm --quiet && cat >/dev/null) # cpio stops before the end
   done
   cp "${SECURITY_UI}/ui/build/bin/aegis-ui" "${system}/usr/bin/"
@@ -36,7 +41,7 @@ if [[ "${1:-}" != "--inside" ]]; then
   ffmpeg -v fatal -y -i "${films}/bunny.mov" -map 0:v -map 0:a -c copy "${films}/shown/Big Buck Bunny (2008).mp4"
   # What this script uses inside. Copied, because each folder shared with the session would be one more disk in it.
   mkdir -p "${system}/usr/libexec/shots"
-  cp -r "${BASH_SOURCE[0]}" "${ROOT}/scripts/fakenetwork.py" "${films}/shown" "${ROOT}"/../merlon-mpv/build/tools/{poke,dbus-daemon} "${system}/usr/libexec/shots/"
+  cp -r "${BASH_SOURCE[0]}" "${ROOT}"/scripts/fake{network,tray}.py "${ROOT}"/../merlon-control-panel/distro/tools/{fakedevices.py,fakesound.sh} "${films}/shown" "${ROOT}"/../merlon-mpv/build/tools/{poke,dbus-daemon} "${system}/usr/libexec/shots/"
   # The player as it was last built, with its own libraries.
   mkdir -p "${system}/usr/libexec/mediaplayer/bin"
   cp "${ROOT}/../merlon-mpv/build/bin/mediaplayer" "${system}/usr/libexec/mediaplayer/bin/"
@@ -82,17 +87,21 @@ if [[ "${1:-}" != "--inside" ]]; then
   for folder in /run/aegis-edr /etc/{opensnitchd,blocky,wireguard,aegis,kernel,NetworkManager} /var/log /var/lib/{AccountsService,flatpak,blocky,aegis} /sys/devices/virtual/dmi; do
     [[ -d "${folder}" ]] && private+=(--tmpfs "${folder}")
   done
+  private+=(--tmpfs /etc/xdg/autostart)
+  for file in /etc/xdg/autostart/{org.kde.kdeconnect.daemon,org.kde.discover.notifier}.desktop; do
+    [[ -e "${file}" ]] && private+=(--ro-bind "${file}" "${file}")
+  done
   session() { # session <language>-<theme>
     mkdir -p "${OUT}/$1"
     local language=en_US.UTF-8
     [[ "$1" == es-* ]] && language=es_ES.UTF-8
-    timeout 150 bwrap --ro-bind / / \
+    timeout 300 bwrap --ro-bind / / \
       --overlay-src /etc --overlay-src "${system}/etc" --ro-overlay /etc \
       --overlay-src /usr --overlay-src "${system}/usr" --ro-overlay /usr \
       --dev /dev "${gpu[@]}" --proc /proc --tmpfs /tmp --tmpfs /run/user --dir "/run/user/${UID}" --tmpfs /run/dbus \
       --tmpfs /var/home --dir /var/home/demo "${private[@]}" \
       --unshare-pid --unshare-net --unshare-ipc --unshare-uts --hostname merlos --die-with-parent --new-session \
-      --clearenv --setenv PATH /usr/bin --setenv LANG "${language}" --setenv USER demo --setenv HOME /var/home/demo \
+      --clearenv --setenv PATH /usr/bin --setenv PLASMACENTER_SANDBOX 1 --setenv LANG "${language}" --setenv USER demo --setenv HOME /var/home/demo \
       --setenv XDG_RUNTIME_DIR "/run/user/${UID}" --setenv XDG_CONFIG_DIRS /etc/xdg:/usr/share/kde-settings/kde-profile/default/xdg \
       /usr/libexec/shots/shots.sh --inside "${1#*-}" "${ONLY:-all}" 3>"${OUT}/$1/all.tar" >"${OUT}/$1/session.log" 2>&1 || echo "FAIL: $1 (${OUT}/$1/session.log)"
     tar -xf "${OUT}/$1/all.tar" -C "${OUT}/$1" && rm "${OUT}/$1/all.tar"
@@ -114,6 +123,10 @@ mkdir -p /tmp/out && cd /tmp/out
 mkdir -p "${HOME}"/{.config,Documents,Pictures,Music,Downloads,Desktop,Videos}
 tools=/usr/libexec/shots
 ln -s "${tools}"/shown/* "${HOME}/Videos/"
+# Two lines of the film, by the Blender Foundation (CC BY 3.0), to see the subtitles.
+subtitle() { printf '1\n00:00:05,000 --> 00:00:25,000\n%s\n' "$2" >"${HOME}/Videos/Sintel (2010).$1.srt"; }
+subtitle en "This blade has a dark past."
+subtitle es "Esta espada tiene un oscuro pasado."
 printf 'XDG_%s_DIR="$HOME/%s"\n' DESKTOP Desktop DOCUMENTS Documents PICTURES Pictures MUSIC Music DOWNLOAD Downloads VIDEOS Videos >"${HOME}/.config/user-dirs.dirs"
 printf '[General]\nLastSeenVersion=99.0.0\n' >"${HOME}/.config/plasma-welcomerc"
 export XDG_CURRENT_DESKTOP=KDE XDG_SESSION_TYPE=wayland KDE_FULL_SESSION=true KDE_SESSION_VERSION=6 QT_FORCE_STDERR_LOGGING=1
@@ -155,63 +168,22 @@ app() { # app <name of the picture> <seconds> <command…>
   kill "${pid}" && wait "${pid}" || true
 }
 
-security() {
-  python3 -I "${tools}/protected/blocky.py" &
-  local page blocky=$!
-  app security-home 5 "${tools}/protected/run" aegis-ui
-  for page in edr vaults; do app "security-${page}" 4 "${tools}/protected/run" aegis-ui --page "${page}"; done
-  kill "${blocky}" && wait "${blocky}" || true
-}
+es() { [[ "${LANG}" == es* ]] && echo "$1" || echo "$2"; } # es <in Spanish> <in English>
+part() { [[ "${only}" == all || " ${only} " == *" $1 "* ]]; }
 finish() { tar -cf - -C /tmp/out . >&3; }
-if [[ "${only}" == security ]]; then
-  security
-  finish
-  exit
-fi
-
-/usr/libexec/kactivitymanagerd >/dev/null 2>&1 &
-plasmashell --no-respawn >/tmp/out/plasmashell.log 2>&1 &
-wait_for script 'print(panels().length)'
-for program in "dolphin ${HOME}" kwrite plasma-systemmonitor konsole kfind khelpcenter kcharselect mediaplayer; do ${program} >/dev/null 2>&1 & done
-sleep 4
-taskmanager processes >>/tmp/out/apps.log 2>&1 & # stays open until the end, so that its graphs have something to tell
-sleep 6
-window tasks-processes
-killall mediaplayer
-
-app settings-home 4 plasmacenter
-app settings-themes 4 plasmacenter kcm_lookandfeel
-app settings-taskbar 3 plasmacenter taskbar
-security
-
-play() { # always from the same place: it would go on where it was left
-  rm -rf "${HOME}"/.{config,cache,local/share,local/state}/mediaplayer
-  env -u LIBGL_ALWAYS_SOFTWARE mediaplayer -o ao=null -o start=10.2 "${HOME}/Videos/Sintel (2010).mp4" >>/tmp/out/apps.log 2>&1 &
-  sleep 3
-  "${poke}" key space wait 300
+# For what does not fit in a window. The screen has 1920 × 1080 points, and one and a half pixels in each.
+piece() { # piece <name> <width> <height> <from the left> <from the top>: of the screen
+  screen whole
+  magick /tmp/out/whole.png -crop "$(($2 * 3 / 2))x$(($3 * 3 / 2))+$(($4 * 3 / 2))+$(($5 * 3 / 2))" +repage "/tmp/out/$1.png"
+  rm /tmp/out/whole.png
 }
-play
-"${poke}" key ctrl+4 wait 1500
-window player-fidelity
-"${poke}" key ctrl+4 wait 500 key ctrl+k wait 1000
-window player-palette
-killall mediaplayer
-sleep 1.5
-app player-home 4 mediaplayer
 
-# Alone, it gets the keyboard back.
-killall dolphin kwrite plasma-systemmonitor konsole kfind khelpcenter kcharselect || true
-for page in memory cpu; do
-  taskmanager "performance/${page}" >>/tmp/out/apps.log 2>&1
-  sleep 3
-  window "tasks-${page}"
-done
-
-plasmacenter >/dev/null 2>&1 &
-sleep 3
-play
-cat >/tmp/place.js <<'JS'
-const places = {plasmacenter: [90, 60, 1080, 760], taskmanager: [1110, 40, 740, 560], mediaplayer: [830, 500, 1010, 427]};
+place() { # place <class> <x> <y> <width> <height>…: puts each window in its place
+  {
+    echo 'const places = {'
+    while (($#)); do echo "\"$1\": [$2, $3, $4, $5],"; shift 5; done
+    cat <<'JS'
+};
 for (const w of workspace.stackingOrder) {
     const place = places[w.resourceClass.replace(/^.*[.]/, "")];
     if (place) {
@@ -219,15 +191,186 @@ for (const w of workspace.stackingOrder) {
     }
 }
 JS
-for time in first second; do # the player answers the first one with the size of the film
-  gdbus call --session --dest org.kde.KWin --object-path /Scripting --method org.kde.kwin.Scripting.loadScript /tmp/place.js "${time}" >/dev/null
-  gdbus call --session --dest org.kde.KWin --object-path /Scripting --method org.kde.kwin.Scripting.start >/dev/null
+  } >/tmp/place.js
+  for _ in first second; do # the player answers the first one with the size of the film
+    gdbus call --session --dest org.kde.KWin --object-path /Scripting --method org.kde.kwin.Scripting.loadScript /tmp/place.js "place$((++placed))" >/dev/null
+    gdbus call --session --dest org.kde.KWin --object-path /Scripting --method org.kde.kwin.Scripting.start >/dev/null
+    sleep 1.5
+  done
+}
+placed=0
+
+security() {
+  python3 -I "${tools}/protected/blocky.py" &
+  local page blocky=$!
+  (exec -a opensnitch-ui sleep 60) & # the window of the firewall
+  local window=$!
+  app security-home 5 "${tools}/protected/run" aegis-ui
+  for page in edr vaults vpn firewall; do app "security-${page}" 4 "${tools}/protected/run" aegis-ui --page "${page}"; done
+  kill "${blocky}" "${window}" && wait "${blocky}" "${window}" || true
+}
+if part security; then security; fi
+if [[ "${only}" == security ]]; then
+  finish
+  exit
+fi
+
+if part desktop; then
+  python3 -I "${tools}/fakedevices.py" >/tmp/out/devices.log 2>&1 &
+  "${tools}/fakesound.sh" >/tmp/out/sound.log 2>&1 &
+  wait_for grep -q ready /tmp/out/sound.log || true
+  pactl set-sink-volume speakers 45%
+fi
+/usr/libexec/kactivitymanagerd >/dev/null 2>&1 &
+plasmashell --no-respawn >/tmp/out/plasmashell.log 2>&1 &
+wait_for script 'print(panels().length)'
+
+if part settings; then
+  app settings-home 4 plasmacenter
+  app settings-themes 4 plasmacenter kcm_lookandfeel
+  app settings-taskbar 3 plasmacenter taskbar
+  app settings-sections 3 plasmacenter personalization
+  app settings-display 4 plasmacenter kcm_kscreen
+  plasmacenter >>/tmp/out/apps.log 2>&1 &
+  sleep 3
+  place plasmacenter 90 60 1080 760
+  "${poke}" move 230 214 click wait 500 type "$(es raton mouse)" wait 1200
+  window settings-search
+  kill $! && wait $! || true
+fi
+
+if part tasks; then
+  # What opens when you sign in, and what it costs, as Security measures it.
+  mkdir -p "${HOME}/.config/autostart" "${HOME}/.local/state/aegis"
+  for program in org.kde.konsole org.kde.discover org.kde.kwrite org.kde.dolphin mediaplayer; do
+    cp "/usr/share/applications/${program}.desktop" "${HOME}/.config/autostart/" 2>/dev/null || true
+  done
+  cat >"${HOME}/.local/state/aegis/startup.json" <<JSON
+{"version": 1, "apps": {
+  "org.kde.kdeconnect.daemon": {"measured": $(date +%s), "cpu_ms": 350, "disk_bytes": 800000, "ready_ms": 700},
+  "org.kde.discover.notifier": {"measured": $(date +%s), "cpu_ms": 260, "disk_bytes": 200000, "ready_ms": 500},
+  "org.kde.konsole": {"measured": $(date +%s), "cpu_ms": 420, "disk_bytes": 900000, "ready_ms": 900},
+  "org.kde.discover": {"measured": $(date +%s), "cpu_ms": 3900, "disk_bytes": 61000000, "ready_ms": 6200},
+  "org.kde.kwrite": {"measured": $(date +%s), "cpu_ms": 210, "disk_bytes": 120000, "ready_ms": 600},
+  "org.kde.dolphin": {"measured": $(date +%s), "cpu_ms": 640, "disk_bytes": 1700000, "ready_ms": 1100}}}
+JSON
+fi
+if part tasks; then
+  for program in "dolphin ${HOME}" kwrite plasma-systemmonitor konsole kfind khelpcenter kcharselect mediaplayer; do ${program} >/dev/null 2>&1 & done
+  sleep 4
+  taskmanager processes >>/tmp/out/apps.log 2>&1 & # stays open until the end, so that its graphs have something to tell
+  sleep 6
+  window tasks-processes
+  killall mediaplayer || true
+  for page in startup details; do
+    taskmanager "${page}" >>/tmp/out/apps.log 2>&1
+    sleep 2.5
+    window "tasks-${page}"
+  done
+fi
+
+play() { # always from the same place: it would go on where it was left
+  rm -rf "${HOME}"/.{config,cache,local/share,local/state}/mediaplayer
+  env -u LIBGL_ALWAYS_SOFTWARE mediaplayer -o ao=null -o start=10.2 "${HOME}/Videos/Sintel (2010).mp4" >>/tmp/out/apps.log 2>&1 &
+  sleep 3
+  "${poke}" key space wait 300
+}
+if part player; then
+  play
+  "${poke}" key ctrl+4 wait 1500
+  window player-fidelity
+  "${poke}" key ctrl+4 wait 500 key ctrl+k wait 1000
+  window player-palette
+  "${poke}" key esc wait 400 key ctrl+6 wait 1200
+  window player-subtitles
+  "${poke}" key ctrl+6 wait 400 key ctrl+j wait 1200
+  window player-figures
+  killall mediaplayer
   sleep 1.5
-done
-screen desktop
+  app player-home 4 mediaplayer
+fi
+
+if part tasks; then
+  # Alone, it gets the keyboard back.
+  killall dolphin kwrite plasma-systemmonitor konsole kfind khelpcenter kcharselect || true
+  for page in memory cpu; do
+    taskmanager "performance/${page}" >>/tmp/out/apps.log 2>&1
+    sleep 3
+    window "tasks-${page}"
+  done
+fi
+if ! part desktop; then
+  finish
+  exit
+fi
+
+[[ "${only}" == all ]] || { taskmanager performance/cpu >/dev/null 2>&1 & sleep 25; }
+plasmacenter >/dev/null 2>&1 &
+sleep 3
+play
+place plasmacenter 90 60 1080 760 taskmanager 1110 40 740 560 mediaplayer 830 500 1010 427
+[[ "${only}" != all ]] || screen desktop
+# The window of an application over its button in the taskbar.
+place plasmacenter 90 20 1000 680 taskmanager 1110 20 740 680 mediaplayer 700 200 1010 427
+"${poke}" move 960 1054 wait 300 move 1010 1054 wait 1800
+piece desktop-taskbar 800 330 560 750
+"${poke}" wait 300 move 960 320 wait 200 move 960 300 wait 500
 killall mediaplayer plasmacenter taskmanager || true
 sleep 1
+
 start_menu
 sleep 2
-screen start
+[[ "${only}" != all ]] || screen start
+"${poke}" type "$(es pant disp)" wait 2000
+piece desktop-search 800 900 470 180
+start_menu
+sleep 1
+
+# The three pieces next to the clock. Only what has a shortcut can be opened from here.
+widget() { script "print(panels()[0].widgets().find(w => w.type === 'org.plasmacenter.$1').id)" | grep -oE '[0-9]+'; }
+press() { gdbus call --session --dest org.kde.kglobalaccel --object-path /component/plasmashell --method org.kde.kglobalaccel.Component.invokeShortcut "activate widget $(widget "$1")" >/dev/null; }
+key=6
+for piece in quicksettings tray; do script "panels()[0].widgets().find(w => w.type === 'org.plasmacenter.${piece}').globalShortcut = 'Meta+F$((++key))';" >/dev/null; done
+tray() { python3 -I "${tools}/faketray.py" "$@" >>/tmp/out/apps.log 2>&1 & }
+tray "$(es Mensajería Messaging)" disc
+tray "$(es "Archivos en la nube" "Cloud files")" cloud
+tray "$(es "Uso de la red" "Network use")" bars
+tray "$(es Música Music)" note
+sleep 2.5
+press tray
+sleep 1.5
+piece desktop-tray 560 340 1360 740
+press tray
+sleep 0.7
+press quicksettings
+sleep 2
+piece desktop-quick 560 460 1360 620
+press quicksettings
+sleep 0.7
+notify() { notify-send -h string:desktop-entry:"$1" -a "$2" -i "$3" "${@:4}"; }
+notify org.kde.dolphin Dolphin folder "$(es "Copia terminada" "Copy finished")" "$(es "128 archivos copiados en Documentos." "128 files have been copied to Documents.")"
+notify org.kde.discover Discover system-software-update "$(es "Actualizaciones instaladas" "Updates installed")" "$(es "Reinicia el equipo para terminar." "Restart the computer to finish.")" -A "a=$(es Reiniciar Restart)" -A "b=$(es "Más tarde" Later)" >/dev/null &
+sleep 1.5
+press notifications
+sleep 2
+piece desktop-notifications 560 760 1360 320
+press notifications
+sleep 0.7
+
+# The same controls in applications of KDE.
+mkdir -p "${HOME}"/Documents/{"$(es Facturas Invoices)","$(es Viajes Trips)"}
+for name in "$(es Informe Report)" "$(es Presupuesto Budget)" "$(es Notas Notes)"; do echo "${name}" >"${HOME}/Documents/${name}.txt"; done
+printf '%s\n\n' "$(es "Lista para el viaje" "List for the trip")" "$(es "- Billetes y reserva del hotel" "- Tickets and hotel booking")" "$(es "- Cargador y auriculares" "- Charger and headphones")" "$(es "- Copia de las fotos" "- A copy of the photos")" >"${HOME}/Documents/$(es Notas Notes).txt"
+"${poke}" wait 300 move 960 40 wait 200 move 960 20 wait 300
+dolphin "${HOME}/Documents" >/dev/null 2>&1 &
+sleep 2.5
+kwrite "${HOME}/Documents/$(es Notas Notes).txt" >/dev/null 2>&1 &
+sleep 4
+place dolphin 140 90 1080 680 kwrite 940 380 820 540
+screen desktop-windows
+killall dolphin kwrite || true
+sleep 0.5
+gdbus call --session --dest org.kde.LogoutPrompt --object-path /LogoutPrompt --method org.kde.LogoutPrompt.promptAll >/dev/null || true
+sleep 2.5
+screen desktop-logout
 finish

@@ -33,5 +33,5 @@ vault org.keepassxc.KeePassXC 2M
 exec bwrap --dev-bind / / "${binds[@]}" --ro-bind "${here}/root/etc/chrony.conf" /etc/chrony.conf \
   --ro-bind /tmp/protected/cmdline /proc/cmdline --ro-bind /tmp/protected/module /sys/module \
   --ro-bind /tmp/protected/security /sys/kernel/security --ro-bind /tmp/protected/net /sys/class/net \
-  --dir /run/systemd/system --ro-bind /tmp/protected/cmdline /run/ostree-booted \
+  --tmpfs /sys/fs/cgroup --dir /run/systemd/system --ro-bind /tmp/protected/cmdline /run/ostree-booted \
   --die-with-parent --setenv PATH "${here}/bin:/usr/bin" "$@"

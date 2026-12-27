@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block head %}<title>{{ page.title }} · MerlOS</title>
+<meta name="description" content="{{ page.description }}">
+<meta property="og:title" content="{{ page.title }}: {{ page.extra.headline }}">
+<meta property="og:description" content="{{ page.description }}">
+<link rel="alternate" hreflang="en" href="{{ get_url(path=page.slug, trailing_slash=true) }}">
+<link rel="alternate" hreflang="es" href="{{ get_url(path='es/' ~ page.slug, trailing_slash=true) }}">
+<link rel="alternate" hreflang="x-default" href="{{ get_url(path=page.slug, trailing_slash=true) }}">{% endblock head %}
+{% block other %}{% if lang == "es" %}<a class="lang" href="{{ get_url(path=page.slug, trailing_slash=true) }}">English</a>{% else %}<a class="lang" href="{{ get_url(path='es/' ~ page.slug, trailing_slash=true) }}">Español</a>{% endif %}{% endblock other %}
+{% block main %}{% set home = get_section(path="_index.md", lang=lang) %}{% set t = home.extra %}{% set e = page.extra %}<div class="piece-page {{ e.id }}">
+<section class="opening">
+<div class="center intro"><img src="{{ get_url(path='icons/' ~ e.id ~ '.svg') }}" alt="" width="88" height="88"><p class="name">{{ page.title }}</p><h1>{{ e.headline }}</h1><p class="lead">{{ e.lead }}</p>
+<p class="actions"><a class="button" href="#install">{{ t.install }}</a><a class="button plain" href="https://github.com/merl-os/{{ e.repo }}">{{ t.code }}</a></p>
+{% if e.note is defined %}<p class="small">{{ e.note }}</p>{% endif %}</div>
+{{ <picture name={e.shot} alt={e.alt} class={e.frame} lang={lang} lazy={false} /> }}
+{% if e.facts is defined %}<dl class="facts">{% for f in e.facts %}<div><dt>{{ f[1] }}</dt><dd>{{ f[0] }}</dd></div>{% endfor %}</dl>{% endif %}
+</section>
+<nav class="index" aria-label="{{ t.index }}">{% for b in e.blocks %}{% if b.nav is defined %}<a href="#{{ b.id }}">{{ b.nav }}</a>{% endif %}{% endfor %}</nav>
+
+{% for b in e.blocks %}<section id="{{ b.id }}" class="part-{{ b.kind }}">
+{% if b.title is defined %}<h2>{{ b.title }}</h2>{% endif %}
+{% if b.text is defined %}<p class="lead">{{ b.text }}</p>{% endif %}
+{% if b.kind == "rows" %}{% for r in b.items %}<div class="row"><div><h3 class="big">{{ r[1] }}</h3><p class="lead">{{ r[2] }}</p></div>{{ <picture name={r[0]} alt="" class={b.frame} lang={lang} lazy={true} /> }}</div>
+{% endfor %}{% elif b.kind == "features" %}{{ <features items={b.items} class={b.look} /> }}
+{% elif b.kind == "flow" %}<ol class="steps">{% for s in b.items %}<li><i style="--icon: url({{ get_url(path='icons/feature/' ~ s[0] ~ '.svg') }})"></i><h3>{{ s[1] }}</h3><p>{{ s[2] }}</p></li>{% endfor %}</ol>
+{% elif b.kind == "gallery" %}<div class="shots">{% for g in b.items %}<figure>{{ <picture name={g[0]} alt="" class="screen" lang={lang} lazy={true} /> }}<figcaption><h3>{{ g[1] }}</h3><p>{{ g[2] }}</p></figcaption></figure>{% endfor %}</div>
+{% elif b.kind == "themes" %}<div class="pair">{% for m in ["light", "dark"] %}<figure><img src="{{ get_url(path='img/' ~ lang ~ '/' ~ b.shot ~ '-' ~ m ~ '.webp') }}" alt="" width="1920" height="1080" loading="lazy"><figcaption>{{ b.names[loop.index0] }}</figcaption></figure>{% endfor %}</div>
+{% elif b.kind == "keys" %}<div class="keys">{% for g in b.groups %}<div><h3>{{ g.name }}</h3><dl>{% for k in g.items %}<div><dt>{% for key in k[0] | split(pat="+") %}<kbd>{{ key }}</kbd>{% endfor %}</dt><dd>{{ k[1] }}</dd></div>{% endfor %}</dl></div>{% endfor %}</div>
+{% elif b.kind == "limits" %}<ul>{% for i in b.items %}<li>{{ i }}</li>{% endfor %}</ul>
+{% elif b.kind == "install" %}<pre><code>{{ b.code }}</code></pre>
+{% endif %}{% if b.tables is defined %}<div class="{% if b.tables | length > 1 %}two{% else %}wide{% endif %}">{% for p in b.tables %}<table{% if b.words is defined %} class="words"{% endif %}>
+{% if p.name is defined %}<caption>{{ p.name }}</caption>{% endif %}
+<thead><tr>{% for h in b.head %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead>
+<tbody>{% for r in p.rows %}<tr{% if "Merlon" in r[0] %} class="ours"{% endif %}>{% for c in r %}{% if loop.first %}<th scope="row">{{ c }}</th>{% else %}<td>{{ c }}</td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody>
+</table>{% endfor %}</div>
+{% endif %}{% if b.notes is defined %}{% for n in b.notes %}<p class="small">{{ n }}</p>{% endfor %}{% endif %}
+{% if b.link is defined %}<p><a class="more" href="{{ b.url }}">{{ b.link }}</a></p>{% endif %}
+</section>
+
+{% endfor %}<section class="others">
+<h2>{{ t.others_title }}</h2>
+<nav class="tiles">{% for p in home.pages %}{% if p.slug != page.slug %}<a href="{{ p.permalink }}"><img src="{{ get_url(path='icons/' ~ p.extra.id ~ '.svg') }}" alt="" width="40" height="40">{{ p.title }}</a>{% endif %}{% endfor %}<a href="{{ home.permalink }}"><img src="{{ get_url(path='logo.svg') }}" alt="" width="40" height="40">{{ t.others_home }}</a></nav>
+{% if e.credit is defined %}<p class="small">{{ e.credit }}</p>{% endif %}
+</section>
+</div>{% endblock main %}

@@ -1,11 +1,19 @@
 +++
 title = "MerlOS"
+sort_by = "weight"
 [extra]
 description = "Una distribución de Linux segura, inmutable y fácil de reconocer, hecha con mucha IA y a la vista de todos."
 locale = "es_ES"
 other_lang = "English"
 other_path = "/"
-nav = [["#vision", "La idea"], ["#protection", "Seguridad"], ["#apps", "Aplicaciones"], ["#updates", "Actualizaciones"], ["#status", "Estado"]]
+nav = [["#vision", "La idea"], ["#map", "Cómo encaja"], ["#protection", "Seguridad"], ["#updates", "Actualizaciones"], ["#status", "Estado"]]
+
+menu = "Explorar"
+menu_home = "La distribución, en conjunto"
+index = "En esta página"
+install = "Pruébalo"
+others_title = "El resto de MerlOS"
+others_home = "La distribución"
 
 headline = "Así debería ser el escritorio Linux"
 lead = "Seguro por dentro y conocido por fuera. MerlOS es un sistema inmutable, con el aspecto de Windows 11 y tus aplicaciones bajo llave. Software libre y vibe coded."
@@ -22,6 +30,19 @@ vision_points = [
   ["cube", "Difícil de romper", "El sistema no se modifica: se cambia entero. Si una actualización sale mal, vuelves a la anterior."],
 ]
 
+map_title = "Cómo encaja todo"
+map_text = "MerlOS es un conjunto de capas, y cada una se apoya en la de debajo. Arriba está lo que hacemos nosotros; debajo, lo que lleva décadas demostrando que funciona."
+map = [
+  ["Merlon, el escritorio", "El tema, la barra de tareas, el menú Inicio y los iconos junto al reloj"],
+  ["KDE Plasma", "Las ventanas, los ajustes y casi todas las aplicaciones de cada día"],
+  ["Fedora Kinoite", "El sistema en una sola imagen: firmada, de solo lectura y que se cambia entera"],
+  ["Linux y GNU", "El núcleo que habla con el equipo, y sus herramientas"],
+]
+map_security = "Vigila todas las capas, de las aplicaciones al núcleo, y te dice en un solo sitio si todo está bien."
+map_ours = "Lo que hacemos nosotros"
+map_theirs = "Aquello en lo que nos apoyamos"
+
+protection_link = "Cómo lo hace Seguridad"
 protection_title = "La seguridad, por capas"
 protection_text = "Si una falla, queda la siguiente. Unas vienen puestas y otras las eliges tú."
 protection_groups = [
@@ -50,6 +71,7 @@ ai_points = [
   ["document_search", "Medido, no prometido", "Publicamos cómo medimos, y también lo que falta o no hemos podido probar."],
 ]
 
+desktop_link = "El escritorio, pieza a pieza"
 desktop_title = "Todo donde esperas encontrarlo"
 desktop_text = "Merlon es el escritorio de MerlOS. El menú Inicio, la barra de tareas, los ajustes rápidos, las notificaciones y Configuración están como en Windows 11, así que hay poco que volver a aprender. Debajo está KDE Plasma, con todas sus opciones."
 desktop_alt = "El menú Inicio abierto en el centro de la pantalla, sobre la barra de tareas"
@@ -62,85 +84,7 @@ desktop_points = [
 apps_title = "Aplicaciones hechas para este escritorio"
 apps_text = "Cuatro aplicaciones con el mismo diseño, claras u oscuras como tu tema. También funcionan en otras distribuciones con Plasma 6."
 code = "Ver el código"
-apps = [
-  { id = "settings", name = "Configuración", title = "Todo tu equipo, en un solo sitio", text = "Todos los ajustes de Plasma, ordenados como en Windows 11. Dejas de buscar y encuentras.", repo = "merlon-control-panel", shot = "settings-home", alt = "La página de inicio de Configuración, con el nombre del equipo, la red y los ajustes más usados", rows = [
-    ["settings-themes", "Cambia de aspecto de una vez", "Elige un tema y cambian las ventanas, los colores, los iconos y el fondo. Si quieres, el modo oscuro llega solo por la noche."],
-    ["settings-taskbar", "La barra de tareas, a tu medida", "Más grande o más compacta, con los iconos juntos o separados. Y junto al reloj, solo lo que te interesa ver."],
-  ], points = [
-    ["search_settings", "Un buscador que te entiende", "Encuentra cada ajuste por su nombre de Windows o por el de Plasma."],
-    ["arrow_sync", "Una página para actualizar", "El sistema, las aplicaciones y el firmware, juntos."],
-    ["flash", "Sin botón de aceptar", "Casi todos los cambios se guardan al momento. Los demás te lo dicen."],
-    ["laptop", "Solo lo que tienes", "Los ajustes de hardware que no está conectado no estorban."],
-    ["grid", "No falta nada", "Están todos los ajustes de escritorio de Plasma, también los avanzados."],
-    ["sparkle", "Cuidada por dentro", "Las mismas tarjetas e interruptores en cada página, no solo en la portada."],
-  ] },
-  { id = "taskmanager", name = "Administrador de tareas", title = "Descubre qué frena tu equipo", text = "Lo que gasta cada aplicación, de un vistazo. Pulsa Ctrl + Mayús + Esc y ahí está.", repo = "merlon-taskmanager", shot = "tasks-processes", alt = "La página Procesos, con el procesador, la memoria, el disco, la red y la gráfica que usa cada aplicación", rows = [
-    ["tasks-cpu", "El último minuto, dibujado", "Procesador, memoria, discos y red, cada uno con su gráfica y sus datos. También la tarjeta gráfica, por ahora solo si es NVIDIA."],
-    ["tasks-memory", "Adónde se va la memoria", "Cuánta está en uso, cuánta es caché y cuánta queda de verdad."],
-  ], points = [
-    ["startup", "Un inicio más ligero", "Mira cuánto le cuesta al equipo cada aplicación que se abre sola, y desactiva la que sobre."],
-    ["efficiency", "Modo de eficiencia", "Frena la aplicación que gasta demasiado sin tener que cerrarla."],
-    ["history", "Un mes de memoria", "El tiempo de procesador de cada aplicación en los últimos 30 días."],
-    ["details", "Hasta el último detalle", "Cada proceso, con 28 columnas para elegir, su prioridad y sus núcleos."],
-    ["services", "Servicios", "Inicia, detén o reinicia los del sistema y los tuyos."],
-    ["pause", "Quieto un momento", "Mantén pulsada la tecla Ctrl y la lista deja de moverse."],
-  ] },
-  { id = "mediaplayer", name = "Reproductor multimedia", title = "El cine, tal como se hizo", text = "Te dice si la película llega a tu pantalla tal como es y, si no, por qué y cómo arreglarlo. Hecho sobre mpv.", note = "Aún no viene en la imagen de MerlOS: se instala aparte.", repo = "merlon-mpv", shot = "player-fidelity", alt = "Una película con el panel Fidelidad abierto, que explica qué la cambia", rows = [
-    ["player-palette", "Todo a una tecla", "Pulsa Ctrl + K y escribe lo que quieres hacer. Encuentra cualquier acción y te enseña su atajo."],
-    ["player-home", "Sigue donde lo dejaste", "Lo que estabas viendo y los vídeos de tus carpetas, con su imagen y listos para continuar."],
-  ], points = [
-    ["video", "HDR sin tocar", "En una pantalla HDR la película sale tal cual. En las demás se adapta escena a escena."],
-    ["timer", "Cada fotograma, a su hora", "Y si alguno llega tarde, lo cuenta y te lo dice."],
-    ["subtitles", "Subtítulos a tu gusto", "Se cargan solos. Elige su tamaño y su altura, corrige el retraso o pon dos a la vez."],
-    ["play", "Mira antes de saltar", "Una imagen de cada momento al pasar por la barra."],
-    ["keyboard", "Las teclas de MPC-HC", "Las de siempre, y todas se pueden cambiar."],
-    ["folder_people", "Tus carpetas de red", "Abre películas de una carpeta compartida de Windows o por SSH."],
-  ], credit = "Las imágenes son de Sintel y Big Buck Bunny, © Blender Foundation, con licencia CC BY 3.0." },
-  { id = "security", name = "Seguridad", title = "Sabes si estás protegido", text = "Revisa el equipo entero, te explica cada punto con palabras normales y te dice cómo arreglarlo. Las bóvedas, la red y la vigilancia se manejan desde aquí.", note = "En las imágenes, un equipo de ejemplo con todas las protecciones activadas.", repo = "merlon-defender", shot = "security-home", alt = "La página de inicio de Seguridad: el equipo está protegido y todas las áreas están en verde", rows = [
-    ["security-edr", "Un vigilante que explica lo que ve", "Avisa si un programa toca tus contraseñas, se ejecuta sin dejar rastro o se cuela en el inicio. Cada aviso dice qué ha pasado y qué puedes hacer."],
-    ["security-vaults", "Tus aplicaciones, bajo llave", "Firefox, Signal o el correo guardan sus datos cifrados en una bóveda. Ves cuáles están abiertas y quién las usa, y se cierran solas cuando terminas."],
-  ], points = [
-    ["lock_closed", "Una contraseña para todas", "Cada bóveda tiene su propia clave de 256 bits. Tú solo recuerdas una."],
-    ["window_shield", "Ábrelo aislado", "¿No te fías de un archivo? Botón derecho, y se abre sin red ni acceso a tus cosas."],
-    ["pulse", "Quién habla con quién", "A qué sitios se conecta cada aplicación, y si lo hace por la VPN."],
-    ["globe_shield", "Filtros a tu medida", "Siete proveedores de DNS y siete niveles de filtro, con una pausa cuando la necesites."],
-    ["alert", "Avisa lo justo", "Un escudo junto al reloj cambia si algo necesita tu atención."],
-    ["history", "Privacidad en lo pequeño", "Borra el portapapeles al rato y apaga el Bluetooth que no usas."],
-  ] },
-]
-
-player_title = "Tu película, en un segundo"
-player_text = "Esto tarda cada reproductor desde que lo abres hasta que la película se mueve, y lo que gasta mientras la ves. VLC arranca antes; en 4K, Merlon es el que menos memoria usa."
-player_head = ["Reproductor", "Se mueve en", "Memoria", "Procesador"]
-player_tables = [
-  { name = "Película 4K HDR", rows = [
-    ["VLC 3.0.24", "0,65 s", "1189 MiB", "77 %"],
-    ["Merlon 0.1.0", "1,05 s", "326 MiB", "5,5 %"],
-    ["Dragon 26.12", "1,32 s", "690 MiB", "14,5 %"],
-    ["Haruna 1.9 ¹", "1,58 s", "562 MiB", "5 %"],
-    ["mpv 0.41 ²", "1,61 s", "337 MiB", "3 %"],
-    ["Showtime 50.1", "1,85 s", "657 MiB", "84 %"],
-    ["mpv 0.41", "1,94 s", "1198 MiB", "59 %"],
-    ["Celluloid 0.30", "2,05 s", "1596 MiB", "100 %"],
-  ] },
-  { name = "Película 1080p", rows = [
-    ["VLC 3.0.24", "0,99 s", "389 MiB", "31 %"],
-    ["Merlon 0.1.0", "1,02 s", "285 MiB", "4 %"],
-    ["Dragon 26.12", "1,29 s", "471 MiB", "4 %"],
-    ["Haruna 1.9 ¹", "1,53 s", "463 MiB", "4 %"],
-    ["mpv 0.41 ²", "1,53 s", "277 MiB", "2 %"],
-    ["mpv 0.41", "1,61 s", "405 MiB", "10 %"],
-    ["Celluloid 0.30", "1,64 s", "611 MiB", "27 %"],
-    ["Showtime 50.1", "1,72 s", "423 MiB", "29 %"],
-  ] },
-]
-player_notes = [
-  "Medido el 25 de diciembre de 2026 en un solo equipo: Ryzen 9 5900X, RTX 2080 Ti y Fedora 45, con los paquetes de Fedora. Es la mediana de cinco vueltas. El procesador, en % de un núcleo. Con otra gráfica el orden puede cambiar: falta probar con AMD e Intel.",
-  "¹ Con el FFmpeg completo de RPM Fusion; con el que carga su paquete no abre estas películas.",
-  "² Con la tarjeta gráfica activada (--hwdec=auto), que no viene de serie.",
-]
-player_link = "Cómo se ha medido, con todas las cifras"
-player_url = "https://github.com/merl-os/merlon-mpv/blob/main/docs/comparison.md"
+apps_note = "Las imágenes de Seguridad son de un equipo de ejemplo con todas las protecciones activadas. Las del reproductor son de Sintel y Big Buck Bunny, © Blender Foundation, con licencia CC BY 3.0."
 
 updates_title = "Una actualización que sale mal se deshace"
 updates_text = "El sistema es una sola imagen y se cambia entera. La anterior se queda en el disco."
