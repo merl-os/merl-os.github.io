@@ -54,7 +54,7 @@ title = "Changing it, without fear"
 items = [
   ["settings-display", "Done on the inside too", "The same cards and switches on every page. Almost every change is saved right away, and the others say so with an Apply button."],
   ["settings-themes", "A new look in one go", "Choose a theme and the windows, the colours, the icons and the background change with it. If you like, dark mode comes by itself at night."],
-  ["settings-taskbar", "The taskbar, your way", "Larger or more compact, with the icons close together or apart. And next to the clock, only what you want to see."],
+  ["settings-taskbar", "The taskbar, your way", "Larger or more compact, with the icons close together or apart. And next to the clock, only what you want to see: the clipboard and the corner that shows the desktop can be taken away too."],
 ]
 
 [[extra.blocks]]

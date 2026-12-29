@@ -2,7 +2,7 @@
 title = "Task Manager"
 description = "The Task Manager of MerlOS: what each app uses, what opens when you sign in and what is slowing you down, laid out as in Windows 11."
 slug = "task-manager"
-weight = 3
+weight = 4
 [extra]
 id = "taskmanager"
 repo = "merlon-taskmanager"

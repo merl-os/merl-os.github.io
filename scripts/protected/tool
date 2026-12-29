@@ -21,7 +21,6 @@ case "${name} $*" in
   "busctl "*) exit 1 ;;
   "firewall-cmd --get-default-zone") echo drop ;;
   "firewall-cmd --get-active-zones") printf 'drop (default)\n  interfaces: enp1s0\ntrusted\n  sources: 10.88.0.0/16\n' ;;
-  "pgrep -f opensnitch-ui") echo 1200 ;;
   "mokutil --sb-state") echo "SecureBoot enabled" ;;
   "getenforce "*) echo Enforcing ;;
   "flatpak override"*) printf '[Context]\nsockets=wayland;!x11;\nfilesystems=!home;!host;xdg-download;\n' ;;

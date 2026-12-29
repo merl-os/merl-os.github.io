@@ -16,9 +16,12 @@ while IFS='= ' read -r key value; do
   echo "${value}" >"/tmp/protected/${key}"
   binds+=(--ro-bind "/tmp/protected/${key}" "${file}")
 done <"${here}/root/etc/sysctl.d/99-hardening.conf"
+echo "7.0.4-200.fc45.x86_64" >/tmp/protected/osrelease # not that of whoever takes the pictures
+binds+=(--ro-bind /tmp/protected/osrelease /proc/sys/kernel/osrelease)
 cp "${here}/vaults.json" "${XDG_RUNTIME_DIR}/vault-monitor.json"
 cp -r --update=none "${here}/root/var/home/demo/." "${HOME}"
 mkdir -p /var/log/aegis && touch /var/log/aegis/tetragon-events.json # nothing suspicious so far
+mkdir -p "${HOME}/.local/bin" && touch "${HOME}/.local/bin/juego-aislado" # the program that isolates games
 vault() { # vault <application> <size>: an empty file that only has a size
   local device="${HOME}/.local/share/plasma-vault/flatpak-$1.enc"
   mkdir -p "${device}"

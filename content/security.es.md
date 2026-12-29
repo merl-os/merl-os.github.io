@@ -2,7 +2,7 @@
 title = "Seguridad"
 description = "Seguridad, el centro de protección de MerlOS: revisa el equipo, cifra los datos de tus aplicaciones, filtra la red y vigila las amenazas."
 slug = "security"
-weight = 5
+weight = 7
 [extra]
 id = "security"
 repo = "merlon-defender"
@@ -45,7 +45,7 @@ items = [
   ["person_key", "VPN", "Sale por un túnel cifrado, salvo que hayas dejado fuera esa aplicación."],
   ["globe_search", "Internet", "Y después puedes ver quién ha hablado con quién."],
 ]
-notes = ["El filtro de DNS, la VPN y el cortafuegos de salida aún no vienen preparados en la imagen de MerlOS: hoy hay que configurarlos una vez."]
+notes = ["El asistente del primer arranque prepara el filtro y el cortafuegos, y la VPN si la pides. Llegará con la próxima imagen."]
 
 [[extra.blocks]]
 id = "control"
@@ -53,7 +53,8 @@ kind = "rows"
 frame = "window"
 items = [
   ["security-vpn", "Una VPN con excepciones", "Todo el equipo por el túnel, menos las aplicaciones y las direcciones que elijas: tu banco, un juego o la tele de casa."],
-  ["security-firewall", "Tú decides quién sale", "Te pregunta por cada aplicación que se conecta a algo nuevo. Y si no contestas, eliges si se bloquea o no."],
+  ["security-firewall", "Tú decides quién sale", "Te pregunta cuando una aplicación se conecta a algo nuevo. Y aquí ves qué ha intentado cada una y qué hizo el cortafuegos, para crear una regla con un clic."],
+  ["security-rules", "Reglas que se entienden", "Qué está permitido y qué bloqueado, aplicación por aplicación. Las buscas, las cambias o las apagas sin abrir otro programa."],
 ]
 
 [[extra.blocks]]
@@ -97,7 +98,7 @@ items = [
   ["document_search", "2 · auditd", "El propio núcleo apunta cada acceso a lo que importa. Sirve para saber qué pasó."],
   ["shield_lock", "3 · Tetragon", "Con eBPF, ve cada programa desde dentro del núcleo. Puede avisar o pararlo en el acto."],
 ]
-notes = ["auditd y Tetragon aún no vienen preparados en la imagen de MerlOS: hoy hay que configurarlos una vez."]
+notes = ["El asistente del primer arranque activa las tres, salvo que digas lo contrario. Tetragon empieza solo avisando. Llegará con la próxima imagen."]
 
 [[extra.blocks]]
 id = "more"
@@ -110,7 +111,9 @@ items = [
   ["pulse", "Quién habla con quién", "A qué sitios se conecta cada aplicación, y si lo hace por la VPN."],
   ["globe_shield", "Filtros a tu medida", "Siete proveedores de DNS y siete niveles de filtro, con una pausa cuando la necesites."],
   ["alert", "Avisa lo justo", "Un escudo junto al reloj cambia si algo necesita tu atención."],
-  ["history", "Privacidad en lo pequeño", "Borra el portapapeles al rato y apaga el Bluetooth que no usas."],
+  ["clipboard", "Un portapapeles que olvida", "Lo que copias se borra a los 30 segundos, cuando tú digas o nunca."],
+  ["history", "Privacidad en lo pequeño", "Apaga el Bluetooth que no usas, y los programas que fallan no dejan una copia de su memoria en el disco."],
+  ["checkmark", "Se arregla desde aquí", "Lo que tiene remedio tiene un botón. Lo que decides dejar apagado no se vuelve a mencionar."],
   ["code", "También desde la terminal", "Todo lo que hace la ventana, con órdenes, e informes en Markdown o JSON."],
 ]
 
