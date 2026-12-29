@@ -91,7 +91,7 @@ desktop_points = [
   ["Quick settings", "Wi-Fi, Bluetooth, volume, brightness, night light and dark mode, one click away next to the clock."],
   ["What you have copied", "An icon on the taskbar shows the text, the pictures and the files on the clipboard, and clears them."],
   ["Folders to share", "Right-click a folder and choose who can open it from the other computers at home."],
-  ["Wallpapers of our own", "Ribbons, arches, mosaics… ten designs made for MerlOS, each with a light and a dark version."],
+  ["Wallpapers of our own", "Ribbons, arches, mosaics… thirteen designs made for MerlOS, each with a light and a dark version."],
 ]
 
 apps_title = "Apps made for this desktop"
