@@ -91,7 +91,7 @@ desktop_points = [
   ["Ajustes rápidos", "Wifi, Bluetooth, volumen, brillo, luz nocturna y modo oscuro, a un clic del reloj."],
   ["Lo que has copiado", "Un icono en la barra enseña el texto, las imágenes y los archivos del portapapeles, y los borra."],
   ["Carpetas para compartir", "Botón derecho sobre una carpeta, y eliges quién la abre desde los otros equipos de casa."],
-  ["Fondos propios", "Cintas, arcos, mosaicos… diez diseños hechos para MerlOS, cada uno con su versión clara y su versión oscura."],
+  ["Fondos propios", "Cintas, arcos, mosaicos… trece diseños hechos para MerlOS, cada uno con su versión clara y su versión oscura."],
 ]
 
 apps_title = "Aplicaciones hechas para este escritorio"

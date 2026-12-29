@@ -83,10 +83,10 @@ names = ["Merlon claro", "Merlon oscuro"]
 id = "wallpapers"
 kind = "wallpapers"
 nav = "Fondos"
-title = "Diez fondos propios"
-text = "Hechos en 3D para MerlOS, cada uno con su versión clara y su versión oscura. Cintas es el que ves desde el primer arranque, y cuatro tienen también el logo tejido en el dibujo."
-items = ["ribbons", "silk", "layers", "facets", "mosaic", "arches", "battlements", "blocks", "plumage", "emblem"]
-names = ["Cintas", "Seda", "Capas", "Facetas", "Mosaico", "Arcos", "Almenas", "Bloques", "Plumaje", "Emblema"]
+title = "Trece fondos propios"
+text = "Hechos en 3D para MerlOS, cada uno con su versión clara y su versión oscura. Cintas es el que ves desde el primer arranque, y cinco tienen también el logo tejido en el dibujo."
+items = ["ribbons", "cascade", "aurora", "dna", "silk", "layers", "facets", "mosaic", "arches", "battlements", "blocks", "plumage", "emblem"]
+names = ["Cintas", "Cascada", "Aurora", "ADN", "Seda", "Capas", "Facetas", "Mosaico", "Arcos", "Almenas", "Bloques", "Plumaje", "Emblema"]
 
 [[extra.blocks]]
 id = "parts"

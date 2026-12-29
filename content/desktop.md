@@ -83,10 +83,10 @@ names = ["Merlon Light", "Merlon Dark"]
 id = "wallpapers"
 kind = "wallpapers"
 nav = "Wallpapers"
-title = "Ten wallpapers of our own"
-text = "Made in 3D for MerlOS, with a light and a dark version of each one. Ribbons is the one you see from the first start, and four of them also have the logo woven into the drawing."
-items = ["ribbons", "silk", "layers", "facets", "mosaic", "arches", "battlements", "blocks", "plumage", "emblem"]
-names = ["Ribbons", "Silk", "Layers", "Facets", "Mosaic", "Arches", "Battlements", "Blocks", "Plumage", "Emblem"]
+title = "Thirteen wallpapers of our own"
+text = "Made in 3D for MerlOS, with a light and a dark version of each one. Ribbons is the one you see from the first start, and five of them also have the logo woven into the drawing."
+items = ["ribbons", "cascade", "aurora", "dna", "silk", "layers", "facets", "mosaic", "arches", "battlements", "blocks", "plumage", "emblem"]
+names = ["Ribbons", "Cascade", "Aurora", "DNA", "Silk", "Layers", "Facets", "Mosaic", "Arches", "Battlements", "Blocks", "Plumage", "Emblem"]
 
 [[extra.blocks]]
 id = "parts"
