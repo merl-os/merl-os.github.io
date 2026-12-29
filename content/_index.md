@@ -6,7 +6,7 @@ description = "A secure, immutable and familiar Linux distribution, made with a 
 locale = "en_US"
 other_lang = "Español"
 other_path = "/es/"
-nav = [["#vision", "The idea"], ["#map", "How it fits together"], ["#protection", "Security"], ["#updates", "Updates"], ["#status", "Status"]]
+nav = [["#vision", "The idea"], ["#map", "How it fits together"], ["#protection", "Security"], ["#start", "First start"], ["#updates", "Updates"], ["#status", "Status"]]
 
 menu = "Explore"
 menu_home = "The distribution, as a whole"
@@ -20,7 +20,7 @@ lead = "Secure on the inside, familiar on the outside. MerlOS is an immutable sy
 cta = "See it on GitHub"
 cta2 = "What is still missing"
 warning = "It is at an early stage: there is no installer yet, and it is not ready for a computer you depend on."
-hero_alt = "The MerlOS desktop with Settings, Task Manager and Media Player open"
+hero_alt = "The MerlOS desktop with Settings, the Store and the Terminal open"
 
 vision_title = "A clear idea of how it should be"
 vision_text = "Linux has the best security pieces there are, but they usually come loose, for people who know how to put them together. MerlOS joins them in a desktop that anyone recognises."
@@ -44,7 +44,7 @@ map_theirs = "What we build on"
 
 protection_link = "How Security does it"
 protection_title = "Security, in layers"
-protection_text = "If one fails, the next one is still there. Some come switched on and others are up to you."
+protection_text = "If one fails, the next one is still there. Some come switched on, and the assistant of the first start sets up the others, with one switch for each."
 protection_groups = [
   { name = "From the first start", layers = [
     ["cube", "Immutable system", "The files of the system are read-only while you use it."],
@@ -53,15 +53,25 @@ protection_groups = [
     ["laptop", "Hardened kernel", "It closes doors that a desktop does not need and that attacks often use."],
     ["pulse", "EDR on watch", "It looks out live for stolen passwords, hidden programs and those that sneak into the startup."],
   ] },
-  { name = "Whenever you want", layers = [
-    ["lock_closed", "Encrypted vaults", "The data of each app, encrypted in its own vault. It locks itself when you stop using it."],
+  { name = "The ones you choose", layers = [
     ["globe_shield", "Encrypted DNS with filters", "Ads, trackers and dangerous sites are blocked before they load."],
-    ["person_key", "VPN", "The whole computer through an encrypted tunnel, with exceptions for the apps you choose."],
-    ["options", "Outbound firewall", "Decide which app can connect, and where to."],
+    ["options", "Outbound firewall", "It asks before an app connects to somewhere new. You decide, and it remembers."],
     ["search_settings", "auditd and Tetragon", "The EDR goes down to the kernel: auditd keeps a record and Tetragon, with eBPF, can stop the attack."],
+    ["person_key", "VPN", "The whole computer through an encrypted tunnel, with exceptions for the apps you choose."],
+    ["lock_closed", "Encrypted vaults", "The data of each app, encrypted in its own vault. It locks itself when you stop using it."],
   ] },
 ]
-protection_note = "Filtered DNS, the VPN, the outbound firewall, auditd and Tetragon already work with Security, but they do not come ready in the image yet: today they have to be set up once."
+protection_note = "The assistant suggests the first three. The VPN is off until you ask for it, and the vaults are created in Security. What you leave out can be turned on later, and nobody insists."
+
+start_title = "Ready in a few questions"
+start_text = "The first time it starts, an assistant asks for what is needed and leaves the computer the way you want it. Nothing changes until the last button, except the network."
+start_shots = [
+  ["setup-language", "Language, keyboard and network", "And the name of the computer, so that you recognise it on the network."],
+  ["setup-avatar", "Your account and your picture", "Sixteen characters in 3D, made for MerlOS. Later, in Settings, you can use a photo of yours."],
+  ["setup-look", "The way you like it", "Light or dark, the accent colour, the wallpaper and the size of everything."],
+  ["setup-protection", "Protected from the first day", "One switch for each protection, with what it does in plain words."],
+]
+start_note = "If the assistant fails, that of KDE Plasma opens, so nobody is left without an account."
 
 ai_title = "Vibe coded, and proud of it"
 ai_text = "We use AI heavily: it writes most of our code. The idea, the judgement and the decisions are ours. It is what lets a small project aim for a whole desktop."
@@ -79,10 +89,13 @@ desktop_points = [
   ["One look for the apps", "The same buttons, menus and lists in KDE and Qt apps, in light and dark. GTK apps keep their own."],
   ["A Start menu that searches", "Type to find apps, settings and documents. What you use most stays pinned."],
   ["Quick settings", "Wi-Fi, Bluetooth, volume, brightness, night light and dark mode, one click away next to the clock."],
+  ["What you have copied", "An icon on the taskbar shows the text, the pictures and the files on the clipboard, and clears them."],
+  ["Folders to share", "Right-click a folder and choose who can open it from the other computers at home."],
+  ["Wallpapers of our own", "Ribbons, arches, mosaics… ten designs made for MerlOS, each with a light and a dark version."],
 ]
 
 apps_title = "Apps made for this desktop"
-apps_text = "Four apps with one design, light or dark like your theme. They also work on other distributions with Plasma 6."
+apps_text = "Six apps with one design, light or dark like your theme. They also work on other distributions with Plasma 6."
 code = "See the code"
 apps_note = "The pictures of Security show an example computer with every protection turned on. Those of the player are from Sintel and Big Buck Bunny, © Blender Foundation, under the CC BY 3.0 licence."
 
@@ -108,11 +121,11 @@ remix = "MerlOS is a Fedora Remix: it contains modified Fedora software along wi
 remix_link = "Get the official, unmodified Fedora at fedoraproject.org"
 
 status_title = "Where we are"
-status_text = "Every version is built and tested whole, but it is still a project for those who like to try things."
+status_text = "Every version is built and tested whole, but it is still a project for those who like to try things. What is newest is already in the code, and will come out in the next image."
 done_title = "Working"
-done = ["Desktop, Settings, Task Manager and Security", "Signed images, tested before they are released", "Automatic updates, with a way back"]
+done = ["Desktop, Settings, Task Manager and Security", "Signed images, tested before they are released", "Automatic updates, with a way back", "In the code, for the next image: the Store, the Terminal, the assistant of the first start, shared folders and the clipboard on the taskbar"]
 todo_title = "Missing"
-todo = ["Filtered DNS, VPN, outbound firewall, auditd and Tetragon ready from the start", "An installer", "Testing the update from the previous version", "The Media Player in the image", "Comparing the Media Player on AMD and Intel graphics"]
+todo = ["Publishing the image with all of that", "An installer", "Testing the update from the previous version", "Opening shared folders from a real Windows computer", "The Media Player in the image", "Comparing the Media Player on AMD and Intel graphics"]
 status_cta = "Build it yourself, or help"
 
 footer = "Free software under the GPL-3.0-or-later licence."

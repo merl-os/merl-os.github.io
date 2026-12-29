@@ -5,7 +5,7 @@
 #
 #   scripts/shots.sh <folder> [en-light|en-dark|es-light|es-dark…]
 #
-# ONLY="settings tasks" takes only those of these parts: desktop, settings, tasks, player and security.
+# ONLY="settings tasks" takes only those of these parts: desktop, settings, store, terminal, setup, files, tasks, player and security.
 #
 # It needs the packages of merlon-control-panel, merlon-theme, merlon-taskmanager and merlon-defender (scripts/dev.sh rpm,
 # or scripts/dev-container.sh rpm), and merlon-mpv and the interface of Security built (SECURITY_UI=<checkout>, if it is
@@ -41,7 +41,7 @@ if [[ "${1:-}" != "--inside" ]]; then
   ffmpeg -v fatal -y -i "${films}/bunny.mov" -map 0:v -map 0:a -c copy "${films}/shown/Big Buck Bunny (2008).mp4"
   # What this script uses inside. Copied, because each folder shared with the session would be one more disk in it.
   mkdir -p "${system}/usr/libexec/shots"
-  cp -r "${BASH_SOURCE[0]}" "${ROOT}"/scripts/fake{network,tray}.py "${ROOT}"/../merlon-control-panel/distro/tools/{fakedevices.py,fakesound.sh} "${films}/shown" "${ROOT}"/../merlon-mpv/build/tools/{poke,dbus-daemon} "${system}/usr/libexec/shots/"
+  cp -r "${BASH_SOURCE[0]}" "${ROOT}"/scripts/fake{network,sharing,tray}.py "${ROOT}"/../merlon-control-panel/distro/tools/{fakedevices.py,fakesound.sh} "${films}/shown" "${ROOT}"/../merlon-mpv/build/tools/{poke,dbus-daemon} "${system}/usr/libexec/shots/"
   # The player as it was last built, with its own libraries.
   mkdir -p "${system}/usr/libexec/mediaplayer/bin"
   cp "${ROOT}/../merlon-mpv/build/bin/mediaplayer" "${system}/usr/libexec/mediaplayer/bin/"
@@ -65,7 +65,10 @@ if [[ "${1:-}" != "--inside" ]]; then
       /tmp/aegisctl bootstrap --container-mode --root /tmp/root --user demo >/dev/null
   done
   rm "${protected}/root/var/home/demo/.config/containers/systemd/"* # a program of whoever wrote Security
-  mkdir -p "${protected}"/root/etc/{aegis/tetragon,audit/rules.d}
+  mkdir -p "${protected}"/root/etc/{aegis/tetragon,audit/rules.d,opensnitchd/rules}
+  touch "${protected}"/root/etc/opensnitchd/rules/{allow-always-{firefox,kmail,kdeconnectd,appstore,chronyd},deny-always-curl}.json # what is in them, in firewall.py
+  mkdir -p "${system}/usr/bin"
+  for program in opensnitchd wgcf; do ln -sf true "${system}/usr/bin/${program}"; done # the assistant only asks about what is installed
   rules() { # rules <kind>: those of the sensors, as Security writes them for the made-up account
     bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --ro-bind "${SECURITY_CTL:-${system}/usr/bin/aegisctl}" /tmp/aegisctl \
       --tmpfs /run --tmpfs /var/home --dir /var/home/demo --unshare-all --die-with-parent \
@@ -187,6 +190,7 @@ place() { # place <class> <x> <y> <width> <height>…: puts each window in its p
 for (const w of workspace.stackingOrder) {
     const place = places[w.resourceClass.replace(/^.*[.]/, "")];
     if (place) {
+        w.noBorder = w.noBorder || w.resourceClass.includes("merlos"); // it has none in the first boot
         w.frameGeometry = {x: place[0], y: place[1], width: place[2], height: place[3]};
     }
 }
@@ -200,14 +204,19 @@ JS
 }
 placed=0
 
+firewall() { # what the firewall has done, and its rules, as the watcher of Security leaves them
+  python3 -I "${tools}/protected/firewall.py" &
+  wait_for test -e "${XDG_RUNTIME_DIR}/aegis/firewall.json"
+}
 security() {
   python3 -I "${tools}/protected/blocky.py" &
   local page blocky=$!
-  (exec -a opensnitch-ui sleep 60) & # the window of the firewall
-  local window=$!
+  firewall
   app security-home 5 "${tools}/protected/run" aegis-ui
-  for page in edr vaults vpn firewall; do app "security-${page}" 4 "${tools}/protected/run" aegis-ui --page "${page}"; done
-  kill "${blocky}" "${window}" && wait "${blocky}" "${window}" || true
+  for page in edr vaults vpn; do app "security-${page}" 4 "${tools}/protected/run" aegis-ui --page "${page}"; done
+  app security-firewall 4 "${tools}/protected/run" aegis-ui --page opensnitch/connections
+  app security-rules 4 "${tools}/protected/run" aegis-ui --page opensnitch/rules
+  kill "${blocky}" && wait "${blocky}" || true
 }
 if part security; then security; fi
 if [[ "${only}" == security ]]; then
@@ -222,7 +231,9 @@ if part desktop; then
   pactl set-sink-volume speakers 45%
 fi
 /usr/libexec/kactivitymanagerd >/dev/null 2>&1 &
-plasmashell --no-respawn >/tmp/out/plasmashell.log 2>&1 &
+# The clipboard asks systemd whether somebody is going to clear it.
+mkdir -p /tmp/watched && ln -sf "${tools}/protected/tool" /tmp/watched/systemctl
+PATH="/tmp/watched:${PATH}" plasmashell --no-respawn >/tmp/out/plasmashell.log 2>&1 &
 wait_for script 'print(panels().length)'
 
 if part settings; then
@@ -237,6 +248,83 @@ if part settings; then
   "${poke}" move 230 214 click wait 500 type "$(es raton mouse)" wait 1200
   window settings-search
   kill $! && wait $! || true
+fi
+
+if part store; then
+  # The real catalogues: it needs the network.
+  if ! flatpak info --user org.mozilla.firefox >/dev/null 2>&1; then # an application, to see what it can reach
+    flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo &&
+      flatpak install --user -y --noninteractive flathub org.mozilla.firefox >>/tmp/out/apps.log 2>&1 || true
+  fi
+  appstore >>/tmp/out/apps.log 2>&1 &
+  sleep "${STORE_WAIT:-45}"
+  place appstore 120 40 1240 860
+  "${poke}" move 281 400 click wait 800 move 347 400 click wait 1500 move 1500 1000 wait 300 # the fifth recommended one: after the first dot, which is wide, it is always there
+  window store-home
+  "${poke}" move 1500 1000 wait 200
+  for page in app/org.kde.krita permissions/org.mozilla.firefox; do
+    appstore "${page}" >>/tmp/out/apps.log 2>&1
+    sleep 9
+    window "store-${page%/*}"
+  done
+  killall appstore || true
+  sleep 1
+fi
+
+terminal() { # terminal: with three tabs, the last one with something to see
+  local project="${HOME}/$(es proyectos projects)/$(es receta recipe)"
+  if [[ ! -d "${project}" ]]; then
+    mkdir -p "${project}"/{src,docs}
+    (
+      cd "${project}"
+      git init -q -b main . && git config user.name Demo && git config user.email demo@example.com
+      echo "# $(es "Pan de pueblo" "Country bread")" >README.md
+      printf '#!/bin/sh\necho 1\n' >run.sh && chmod +x run.sh
+      git add . && git commit -qm "$(es "Primera versión" "First version")"
+      echo "- 500 g" >>README.md && echo x >"$(es notas notes).txt" && git add README.md
+    )
+    printf 'PS1="\\[\\e[1;32m\\]demo@merlos\\[\\e[0m\\]:\\[\\e[1;34m\\]\\w\\[\\e[0m\\]\\$ "\nalias ls="ls --color=auto" ll="ls -l"\n' >"${HOME}/.bashrc"
+  fi
+  SHELL=/bin/bash merlonterminal --workdir "${HOME}/Downloads" >>/tmp/out/apps.log 2>&1 &
+  sleep 3
+  "${poke}" key ctrl+shift+t wait 900 type cd wait 200 key enter wait 300 key ctrl+shift+t wait 900
+  "${poke}" type cd wait 200 key enter wait 300 type "cd $(es proyectos projects)" wait 200 key enter wait 300 type "cd $(es receta recipe)" wait 200 key enter wait 300 type clear wait 100 key enter wait 300
+  "${poke}" type ll wait 200 key enter wait 500 type "git status" wait 200 key enter wait 700
+}
+if part terminal; then
+  terminal
+  place merlonterminal 200 120 1000 620
+  window terminal-tabs
+  "${poke}" key alt+shift+equal wait 900 type "git log" wait 200 key enter wait 700 key alt+shift+minus wait 900 type "ls" wait 200 key enter wait 700
+  window terminal-panes
+  killall merlonterminal || true
+  sleep 1
+fi
+
+if part setup; then
+  # In a window as big as the screen it is seen, as in the first boot. Nothing is changed.
+  for page in language avatar look protection; do
+    /usr/libexec/merlos-setup --windowed --page "${page}" >>/tmp/out/apps.log 2>&1 &
+    sleep 3
+    place merlos-setup 0 0 1440 810
+    window "setup-${page}"
+    kill $! && wait $! || true
+  done
+fi
+
+if part files; then
+  # The file manager, and the window that shares a folder.
+  mkdir -p "${HOME}"/Documents/{"$(es Facturas Invoices)","$(es Viajes Trips)","$(es Trabajo Work)","$(es Recetas Recipes)"} "${HOME}/Pictures/$(es Vacaciones Holidays)"
+  for name in "$(es Informe Report)" "$(es Presupuesto Budget)" "$(es Notas Notes)" "$(es "Lista de la compra" "Shopping list")"; do echo "${name}" >"${HOME}/Documents/${name}.txt"; done
+  cp -r /etc/skel/.local "${HOME}/" 2>/dev/null || true
+  dolphin "${HOME}/Documents" >/dev/null 2>&1 &
+  sleep 4
+  place dolphin 200 120 1080 640
+  window files
+  killall dolphin || true
+  python3 -I "${tools}/fakesharing.py" "$(es Vacaciones Holidays)" "$(es familia family)" "$(es Casa Home)" >/tmp/out/sharing.log 2>&1 &
+  wait_for grep -q ready /tmp/out/sharing.log
+  app files-share 4 plasmacenter-sharing "${HOME}/Pictures/$(es Vacaciones Holidays)"
 fi
 
 if part tasks; then
@@ -304,23 +392,24 @@ if ! part desktop; then
   exit
 fi
 
-[[ "${only}" == all ]] || { taskmanager performance/cpu >/dev/null 2>&1 & sleep 25; }
 plasmacenter >/dev/null 2>&1 &
 sleep 3
-play
-place plasmacenter 90 60 1080 760 taskmanager 1110 40 740 560 mediaplayer 830 500 1010 427
-[[ "${only}" != all ]] || screen desktop
+appstore app/org.kde.krita >/dev/null 2>&1 &
+sleep 14
+terminal
+place plasmacenter 60 40 1080 760 appstore 790 90 1070 740 merlonterminal 420 470 900 500
+screen desktop
 # The window of an application over its button in the taskbar.
-place plasmacenter 90 20 1000 680 taskmanager 1110 20 740 680 mediaplayer 700 200 1010 427
+place plasmacenter 90 20 1000 680 appstore 760 20 1070 680 merlonterminal 700 200 900 500
 "${poke}" move 960 1054 wait 300 move 1010 1054 wait 1800
 piece desktop-taskbar 800 330 560 750
 "${poke}" wait 300 move 960 320 wait 200 move 960 300 wait 500
-killall mediaplayer plasmacenter taskmanager || true
+killall merlonterminal plasmacenter appstore || true
 sleep 1
 
 start_menu
 sleep 2
-[[ "${only}" != all ]] || screen start
+screen start
 "${poke}" type "$(es pant disp)" wait 2000
 piece desktop-search 800 900 470 180
 start_menu
@@ -330,7 +419,7 @@ sleep 1
 widget() { script "print(panels()[0].widgets().find(w => w.type === 'org.plasmacenter.$1').id)" | grep -oE '[0-9]+'; }
 press() { gdbus call --session --dest org.kde.kglobalaccel --object-path /component/plasmashell --method org.kde.kglobalaccel.Component.invokeShortcut "activate widget $(widget "$1")" >/dev/null; }
 key=6
-for piece in quicksettings tray; do script "panels()[0].widgets().find(w => w.type === 'org.plasmacenter.${piece}').globalShortcut = 'Meta+F$((++key))';" >/dev/null; done
+for piece in quicksettings tray clipboard; do script "panels()[0].widgets().find(w => w.type === 'org.plasmacenter.${piece}').globalShortcut = 'Meta+F$((++key))';" >/dev/null; done
 tray() { python3 -I "${tools}/faketray.py" "$@" >>/tmp/out/apps.log 2>&1 & }
 tray "$(es Mensajería Messaging)" disc
 tray "$(es "Archivos en la nube" "Cloud files")" cloud
@@ -347,13 +436,20 @@ sleep 2
 piece desktop-quick 560 460 1360 620
 press quicksettings
 sleep 0.7
+printf '%s' "$(es "Reunión el jueves a las 10:30 en la sala grande. Llevar el portátil y las cifras del trimestre." "Meeting on Thursday at 10:30 in the big room. Bring the laptop and the figures of the quarter.")" | wl-copy
+sleep 1
+press clipboard
+sleep 1.5
+piece desktop-clipboard 560 460 1360 620
+press clipboard
+sleep 0.7
 notify() { notify-send -h string:desktop-entry:"$1" -a "$2" -i "$3" "${@:4}"; }
 notify org.kde.dolphin Dolphin folder "$(es "Copia terminada" "Copy finished")" "$(es "128 archivos copiados en Documentos." "128 files have been copied to Documents.")"
-notify org.kde.discover Discover system-software-update "$(es "Actualizaciones instaladas" "Updates installed")" "$(es "Reinicia el equipo para terminar." "Restart the computer to finish.")" -A "a=$(es Reiniciar Restart)" -A "b=$(es "Más tarde" Later)" >/dev/null &
+notify appstore "$(es Tienda Store)" system-software-update "$(es "Hay 3 actualizaciones" "There are 3 updates")" "$(es "Puedes instalarlas desde la Tienda." "You can install them from the Store.")" -A "a=$(es Ver See)" -A "b=$(es "Más tarde" Later)" >/dev/null &
 sleep 1.5
 press notifications
 sleep 2
-piece desktop-notifications 560 760 1360 320
+piece desktop-notifications 560 840 1360 240
 press notifications
 sleep 0.7
 

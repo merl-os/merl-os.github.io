@@ -2,7 +2,7 @@
 title = "Media Player"
 description = "The Media Player of MerlOS: it tells you whether the film reaches your screen as it was made and, if not, why. Built on mpv."
 slug = "media-player"
-weight = 4
+weight = 5
 [extra]
 id = "mediaplayer"
 repo = "merlon-mpv"

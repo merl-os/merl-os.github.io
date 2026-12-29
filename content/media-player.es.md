@@ -2,7 +2,7 @@
 title = "Reproductor multimedia"
 description = "El Reproductor multimedia de MerlOS: te dice si la película llega a tu pantalla tal como se hizo y, si no, por qué. Hecho sobre mpv."
 slug = "media-player"
-weight = 4
+weight = 5
 [extra]
 id = "mediaplayer"
 repo = "merlon-mpv"

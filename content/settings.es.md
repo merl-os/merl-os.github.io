@@ -54,7 +54,7 @@ title = "Y cambiarlo, sin miedo"
 items = [
   ["settings-display", "Cuidada también por dentro", "Las mismas tarjetas e interruptores en cada página. Casi todos los cambios se guardan al momento, y los demás lo dicen con un botón Aplicar."],
   ["settings-themes", "Cambia de aspecto de una vez", "Elige un tema y cambian las ventanas, los colores, los iconos y el fondo. Si quieres, el modo oscuro llega solo por la noche."],
-  ["settings-taskbar", "La barra de tareas, a tu medida", "Más grande o más compacta, con los iconos juntos o separados. Y junto al reloj, solo lo que te interesa ver."],
+  ["settings-taskbar", "La barra de tareas, a tu medida", "Más grande o más compacta, con los iconos juntos o separados. Y junto al reloj, solo lo que te interesa ver: también puedes quitar el portapapeles y la esquina que enseña el escritorio."],
 ]
 
 [[extra.blocks]]

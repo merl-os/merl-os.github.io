@@ -7,7 +7,7 @@
 <link rel="alternate" hreflang="es" href="{{ get_url(path='es/', trailing_slash=true) }}">
 <link rel="alternate" hreflang="x-default" href="{{ get_url(path='/') }}">{% endblock head %}
 {% block other %}<a class="lang" href="{{ get_url(path=section.extra.other_path, trailing_slash=true) }}">{{ section.extra.other_lang }}</a>{% endblock other %}
-{% block main %}{% set t = section.extra %}
+{% block main %}{% set t = section.extra %}{% set security = section.pages | last %}
 <section class="hero">
 <p class="by"><strong>MerlOS</strong> by <a href="https://github.com/catunlock" rel="author">catunlock</a></p>
 <h1>{{ t.headline }}</h1>
@@ -29,7 +29,7 @@
 <div class="map">
 <div class="band apps">{% for p in section.pages %}{% if p.extra.id != "desktop" and p.extra.id != "security" %}<a class="ours {{ p.extra.id }}" href="{{ p.permalink }}"><img src="{{ get_url(path='icons/' ~ p.extra.id ~ '.svg') }}" alt="" width="36" height="36"><strong>{{ p.title }}</strong></a>{% endif %}{% endfor %}</div>
 {% for b in t.map %}{% if loop.index == 1 %}<a class="band ours" href="{{ section.pages[0].permalink }}">{% else %}<div class="band">{% endif %}<strong>{{ b[0] }}</strong><span>{{ b[1] }}</span>{% if loop.index == 1 %}</a>{% else %}</div>{% endif %}
-{% endfor %}<a class="side ours security" href="{{ section.pages[4].permalink }}"><img src="{{ get_url(path='icons/security.svg') }}" alt="" width="48" height="48"><strong>{{ section.pages[4].title }}</strong><span>{{ t.map_security }}</span></a>
+{% endfor %}<a class="side ours security" href="{{ security.permalink }}"><img src="{{ get_url(path='icons/security.svg') }}" alt="" width="48" height="48"><strong>{{ security.title }}</strong><span>{{ t.map_security }}</span></a>
 </div>
 <p class="legend"><i class="ours"></i>{{ t.map_ours }} <i></i>{{ t.map_theirs }}</p>
 </section>
@@ -39,7 +39,14 @@
 <p class="lead">{{ t.protection_text }}</p>
 <div class="two">{% for g in t.protection_groups %}<div class="layers"><h3>{{ g.name }}</h3>{{ <features items={g.layers} class="list" /> }}</div>{% endfor %}</div>
 <p class="small">{{ t.protection_note }}</p>
-<p><a class="more" href="{{ section.pages[4].permalink }}">{{ t.protection_link }}</a></p>
+<p><a class="more" href="{{ security.permalink }}">{{ t.protection_link }}</a></p>
+</section>
+
+<section id="start">
+<h2>{{ t.start_title }}</h2>
+<p class="lead">{{ t.start_text }}</p>
+<div class="shots even">{% for g in t.start_shots %}<figure>{{ <picture name={g[0]} alt="" class="window" lang={lang} lazy={true} /> }}<figcaption><h3>{{ g[1] }}</h3><p>{{ g[2] }}</p></figcaption></figure>{% endfor %}</div>
+<p class="small">{{ t.start_note }}</p>
 </section>
 
 <section id="desktop">

@@ -17,10 +17,12 @@ scripts/images.sh <folder>                                      # turns those ca
 
 `shots.sh` starts throwaway Plasma sessions, with a made-up account, computer and network, so nothing of whoever runs it gets into
 the pictures; look at them all the same before publishing. It uses what is built in the repositories next to this one: the RPMs of
-`merlon-control-panel`, `merlon-theme`, `merlon-taskmanager` and `merlon-defender`, and the build of `merlon-mpv`. With
+`merlon-control-panel`, `merlon-theme`, `merlon-taskmanager`, `merlon-store`, `merlon-terminal` and `merlon-defender`, and the build of `merlon-mpv`. With
 `SECURITY_UI=<folder>` it takes the interface of Security from another copy of its repository, with `SECURITY_CTL=<file>` its `aegisctl`, and with
 `PACKAGES=<folder>` the RPMs of a folder. `ONLY="security desktop"` takes only the pictures of those parts (`desktop`, `settings`,
-`tasks`, `player`, `security`). The first time it downloads the films.
+`store`, `terminal`, `setup`, `files`, `tasks`, `player`, `security`). The first time it downloads the films. The Store shows the real catalogues, so it needs
+the network, and `STORE_WAIT` says how many seconds it has to load them; its permissions are those of a Firefox from Flathub installed in the session.
+Sharing a folder is only pretended (`scripts/fakesharing.py`).
 
 Security is shown on an example computer with every protection turned on (`scripts/protected`): it writes its own configuration, and
 the services and the kernel give simulated answers. Its checks decide what is seen, and the page has to say that it is an example.
@@ -28,7 +30,7 @@ the services and the kernel give simulated answers. Its checks decide what is se
 | File | Contents |
 | --- | --- |
 | `content/_index.md`, `content/_index.es.md` | The text of the front page, about the whole distribution, and what every page shares |
-| `content/desktop.md`, `settings.md`, `task-manager.md`, `media-player.md`, `security.md` | The page of the desktop and of each application, with its Spanish version in `.es.md`. The front page takes from here the summary of each one |
+| `content/desktop.md`, `settings.md`, `store.md`, `task-manager.md`, `media-player.md`, `terminal.md`, `security.md` | The page of the desktop and of each application, with its Spanish version in `.es.md`. The front page takes from here the summary of each one |
 | `templates/base.html` | What every page has: the header with its menu and the footer |
 | `templates/index.html`, `templates/page.html` | The front page, and the page of an application: a list of `blocks`, each drawn according to its `kind`. `shot.html` is a screenshot, in the language and theme of the reader, and `features.html` a list of things with their icons |
 | `templates/404.html` | The page for addresses that do not exist, in both languages |
@@ -37,8 +39,8 @@ the services and the kernel give simulated answers. Its checks decide what is se
 | `static/icons` | Icons, copied from the other repositories. Those in `feature` are Fluent icons, tinted by the style |
 | `static/img` | Wallpapers, also copied, and in `en` and `es` the screenshots, made with `scripts/shots.sh` |
 
-Both languages need the same keys, in the same order. The kinds of block are `rows` (text beside a picture), `features`, `flow`
-(steps with arrows), `gallery`, `themes` (light and dark), `table`, `keys`, `limits` and `install`; those with `nav` are in the index
+Both languages need the same keys, in the same order. Security has to be the last page, because the front page draws it beside the others. The kinds of block are `rows` (text beside a picture), `features`, `flow`
+(steps with arrows), `gallery`, `themes` (light and dark), `wallpapers` (small ones, in `static/img/wallpapers`), `table`, `keys`, `limits` and `install`; those with `nav` are in the index
 of the page.
 
 ## Publishing

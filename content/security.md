@@ -2,7 +2,7 @@
 title = "Security"
 description = "Security, the protection centre of MerlOS: it checks the computer, encrypts the data of your apps, filters the network and watches for threats."
 slug = "security"
-weight = 5
+weight = 7
 [extra]
 id = "security"
 repo = "merlon-defender"
@@ -45,7 +45,7 @@ items = [
   ["person_key", "VPN", "It goes out through an encrypted tunnel, unless you have left the app outside."],
   ["globe_search", "The Internet", "And afterwards you can see who talked to whom."],
 ]
-notes = ["The DNS filter, the VPN and the outbound firewall do not come ready in the MerlOS image yet: today they have to be set up once."]
+notes = ["The assistant of the first start sets up the filter and the firewall, and the VPN if you ask for it. It will come with the next image."]
 
 [[extra.blocks]]
 id = "control"
@@ -53,7 +53,8 @@ kind = "rows"
 frame = "window"
 items = [
   ["security-vpn", "A VPN with exceptions", "The whole computer through the tunnel, except for the apps and the addresses you choose: your bank, a game or the television at home."],
-  ["security-firewall", "You decide who goes out", "It asks you for each app that connects to somewhere new. If you do not answer, you choose whether it is blocked or not."],
+  ["security-firewall", "You decide who goes out", "It asks you when an app connects to somewhere new. And here you see what each one has tried and what the firewall did, to make a rule with a click."],
+  ["security-rules", "Rules that anyone can read", "What is allowed and what is blocked, app by app. Search them, change them or turn them off, without another program."],
 ]
 
 [[extra.blocks]]
@@ -97,7 +98,7 @@ items = [
   ["document_search", "2 · auditd", "The kernel itself writes down each access to what matters. Good for knowing what happened."],
   ["shield_lock", "3 · Tetragon", "With eBPF, it sees each program from inside the kernel. It can warn or stop it on the spot."],
 ]
-notes = ["auditd and Tetragon do not come ready in the MerlOS image yet: today they have to be set up once."]
+notes = ["The assistant of the first start turns on the three of them, unless you say otherwise. Tetragon starts by warning only. It will come with the next image."]
 
 [[extra.blocks]]
 id = "more"
@@ -110,7 +111,9 @@ items = [
   ["pulse", "Who talks to whom", "Which sites each app connects to, and whether it does so through the VPN."],
   ["globe_shield", "Filters that suit you", "Seven DNS providers and seven filter levels, with a pause for when you need it."],
   ["alert", "Alerts, only when needed", "A shield next to the clock changes if something needs your attention."],
-  ["history", "Privacy in the small things", "It clears the clipboard after a while and turns off the Bluetooth you are not using."],
+  ["clipboard", "A clipboard that forgets", "What you copy is cleared after 30 seconds, after the time you choose, or never."],
+  ["history", "Privacy in the small things", "It turns off the Bluetooth you are not using, and programs that crash do not leave a copy of their memory on the disk."],
+  ["checkmark", "Fixed from here", "What has a remedy has a button. What you decide to leave off is not mentioned again."],
   ["code", "Also from the terminal", "Everything the window does, with commands, and reports in Markdown or JSON."],
 ]
 

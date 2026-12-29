@@ -1,6 +1,6 @@
 +++
 title = "El escritorio"
-description = "Merlon, el escritorio de MerlOS: el aspecto de Windows 11 sobre KDE Plasma, con su barra de tareas, su menú Inicio y los iconos ordenados junto al reloj."
+description = "Merlon, el escritorio de MerlOS: el aspecto de Windows 11 sobre KDE Plasma, con su barra de tareas, su menú Inicio, los iconos ordenados junto al reloj y carpetas para compartir."
 slug = "desktop"
 weight = 1
 [extra]
@@ -10,7 +10,7 @@ headline = "Ya sabes usarlo"
 lead = "Merlon le da a KDE Plasma el aspecto y el orden de Windows 11: la barra de tareas, el menú Inicio, las ventanas y hasta los iconos junto al reloj. Debajo sigue estando Plasma entero."
 shot = "desktop"
 frame = "screen"
-alt = "El escritorio Merlon con Configuración, el Administrador de tareas y el Reproductor multimedia abiertos"
+alt = "El escritorio Merlon con Configuración, la Tienda y la Terminal abiertas"
 
 [[extra.blocks]]
 id = "taskbar"
@@ -23,6 +23,7 @@ items = [
   ["desktop-quick", "Ajustes rápidos", "Red, Bluetooth, ahorro de energía, luz nocturna, modo oscuro y volumen. La flecha enseña entre qué elegir sin salir del panel."],
   ["desktop-taskbar", "Lo que tienes abierto", "Cada ventana, en miniatura sobre su botón. Una línea debajo dice cuáles están abiertas y cuál estás usando."],
   ["desktop-notifications", "Avisos y calendario", "Lo que te has perdido y el mes, juntos, a un clic del reloj."],
+  ["desktop-clipboard", "Lo que has copiado", "El texto, las imágenes y los archivos del portapapeles, para usarlos otra vez o borrarlos. Las contraseñas solo se nombran, nunca se enseñan."],
 ]
 
 [[extra.blocks]]
@@ -49,6 +50,27 @@ items = [
 ]
 
 [[extra.blocks]]
+id = "files"
+kind = "rows"
+nav = "Archivos"
+frame = "window"
+title = "Tus archivos, como en el Explorador"
+items = [
+  ["files", "Dolphin, con sus mejores galas", "El gestor de archivos de KDE, con una barra para las acciones de siempre, los nombres y los detalles en columnas, y tus sitios a la izquierda."],
+  ["files-share", "Comparte una carpeta sin configurar nada", "Botón derecho, eliges el nombre que verán los demás y quién puede abrirla: una persona, un grupo o todos los que tienen cuenta. Entran con la contraseña de su cuenta en este equipo."],
+]
+
+[[extra.blocks]]
+id = "share"
+kind = "features"
+look = "cards"
+items = [
+  ["router", "Solo en casa", "La puerta se abre únicamente en las redes que permites. En una cafetería, nadie ve tus carpetas."],
+  ["shield_lock", "Solo esa carpeta", "Las carpetas ocultas, las del sistema y tu carpeta personal entera no se pueden compartir, ni por error."],
+  ["code", "También con sharectl", "Lo mismo desde la terminal: quién puede entrar, quién está dentro ahora y qué redes están permitidas."],
+]
+
+[[extra.blocks]]
 id = "theme"
 kind = "themes"
 nav = "Tema"
@@ -56,6 +78,15 @@ title = "Un tema, en claro y en oscuro"
 text = "Lo cambias todo de una vez y, si quieres, el oscuro llega solo por la noche."
 shot = "desktop-windows"
 names = ["Merlon claro", "Merlon oscuro"]
+
+[[extra.blocks]]
+id = "wallpapers"
+kind = "wallpapers"
+nav = "Fondos"
+title = "Diez fondos propios"
+text = "Hechos en 3D para MerlOS, cada uno con su versión clara y su versión oscura. Cintas es el que ves desde el primer arranque, y cuatro tienen también el logo tejido en el dibujo."
+items = ["ribbons", "silk", "layers", "facets", "mosaic", "arches", "battlements", "blocks", "plumage", "emblem"]
+names = ["Cintas", "Seda", "Capas", "Facetas", "Mosaico", "Arcos", "Almenas", "Bloques", "Plumaje", "Emblema"]
 
 [[extra.blocks]]
 id = "parts"
@@ -87,6 +118,8 @@ rows = [
   ["Separación entre iconos", "Juntos, normal o separados"],
   ["Iconos junto al reloj", "Tres tamaños"],
   ["Cuáles están a la vista", "Uno a uno, o siempre todos"],
+  ["Portapapeles", "Con su icono en la barra, o sin él"],
+  ["Mostrar escritorio", "La línea fina de la esquina, o nada"],
 ]
 
 [[extra.blocks]]
@@ -96,6 +129,8 @@ nav = "Límites"
 title = "Lo que aún no hace"
 items = [
   "Las aplicaciones de GTK conservan su propio aspecto.",
+  "Las carpetas compartidas aún no se han probado desde un Windows de verdad.",
+  "A quien le das acceso a una carpeta tiene que iniciar sesión una vez en este equipo antes de abrirla desde otro.",
   "Las que se dibujan a sí mismas, y algunas de Flatpak, tampoco cambian.",
   "Está hecho para Plasma 6.8: con cada versión nueva de Plasma hay que revisarlo.",
 ]
@@ -105,7 +140,7 @@ id = "install"
 kind = "install"
 nav = "Pruébalo"
 title = "Pruébalo"
-text = "MerlOS lo trae desde el primer arranque. En otra distribución con Plasma 6.8 hacen falta el paquete de escritorio de Configuración y el tema:"
+text = "MerlOS lo trae desde el primer arranque. Las carpetas compartidas, el icono del portapapeles y los fondos nuevos llegarán con la próxima imagen. En otra distribución con Plasma 6.8 hacen falta el paquete de escritorio de Configuración y el tema:"
 code = """
 git clone https://github.com/merl-os/merlon-theme.git && cd merlon-theme
 scripts/dev.sh image      # una vez: prepara el contenedor

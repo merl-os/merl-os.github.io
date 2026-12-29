@@ -2,7 +2,7 @@
 title = "Administrador de tareas"
 description = "El Administrador de tareas de MerlOS: qué gasta cada aplicación, qué se abre al iniciar sesión y qué te está frenando, colocado como en Windows 11."
 slug = "task-manager"
-weight = 3
+weight = 4
 [extra]
 id = "taskmanager"
 repo = "merlon-taskmanager"
