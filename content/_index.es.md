@@ -125,7 +125,7 @@ status_text = "Cada versión se construye y se prueba entera, pero sigue siendo 
 done_title = "Funciona"
 done = ["Escritorio, Configuración, Administrador de tareas y Seguridad", "Imágenes firmadas y probadas antes de publicarse", "Actualizaciones automáticas, con vuelta atrás", "En el código, para la próxima imagen: la Tienda, la Terminal, el asistente del primer arranque, las carpetas compartidas y el portapapeles en la barra"]
 todo_title = "Falta"
-todo = ["Publicar la imagen con todo eso", "Un instalador", "Probar la actualización desde la versión anterior", "Abrir las carpetas compartidas desde un Windows de verdad", "El reproductor dentro de la imagen", "Comparar el reproductor con gráficas de AMD e Intel"]
+todo = ["Una imagen con lo más nuevo", "Un instalador", "Probar la actualización desde la versión anterior", "Abrir las carpetas compartidas desde un Windows de verdad", "El reproductor dentro de la imagen", "Comparar el reproductor con gráficas de AMD e Intel"]
 status_cta = "Constrúyelo tú, o ayuda"
 
 footer = "Software libre con licencia GPL-3.0-or-later."

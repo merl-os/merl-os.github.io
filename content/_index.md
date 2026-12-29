@@ -125,7 +125,7 @@ status_text = "Every version is built and tested whole, but it is still a projec
 done_title = "Working"
 done = ["Desktop, Settings, Task Manager and Security", "Signed images, tested before they are released", "Automatic updates, with a way back", "In the code, for the next image: the Store, the Terminal, the assistant of the first start, shared folders and the clipboard on the taskbar"]
 todo_title = "Missing"
-todo = ["Publishing the image with all of that", "An installer", "Testing the update from the previous version", "Opening shared folders from a real Windows computer", "The Media Player in the image", "Comparing the Media Player on AMD and Intel graphics"]
+todo = ["An image with what is newest", "An installer", "Testing the update from the previous version", "Opening shared folders from a real Windows computer", "The Media Player in the image", "Comparing the Media Player on AMD and Intel graphics"]
 status_cta = "Build it yourself, or help"
 
 footer = "Free software under the GPL-3.0-or-later licence."
